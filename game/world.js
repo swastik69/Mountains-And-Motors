@@ -1,5 +1,5 @@
 /* WORLD 1: the road (plan + climbs, drops, crests, jumps) and the mountain it is cut into */
-const G=window.G={};
+const G=window.G={LAND:window.LAND};
 {
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t, sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
@@ -119,30 +119,41 @@ const gridN=(V,w,h)=>{const N=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],
  for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i,b=a+1,c=a+w,d=c+1;f(a,c,b);f(b,c,d)}
  return N.map(n=>{const l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]})};
 G.gridN=gridN;G.gridMesh=mesh;
+/* stored heights: worked out once and shipped with the game, so a phone does not have to */
+const LAND=G.LAND||null,dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 G.buildTerrain=async(scene,tick)=>{
- const T=60,CE=3,n=T/CE,W=n+3,tiles=new Set();
+ const T=60,CE=3,n=T/CE,W=n+3,tiles=new Set(),rec=G.REC;
  for(let i=0;i<N;i+=4)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)tiles.add(Math.floor((P.x[i]+a*62)/T)+','+Math.floor((P.z[i]+b*62)/T));
- G.col=[];let q=0;const pr=Math.imul;
+ G.col=[];G.land=[];let q=0;const pr=Math.imul,blocks=new Map();
  const jit=(i,j)=>{let h=pr(i,374761393)+pr(j,668265263);h=pr(h^(h>>>13),1274126177);return[((h&1023)/1023-.5),(((h>>>10)&1023)/1023-.5)]};
- for(const key of tiles){const[a,b]=key.split(',').map(Number),V=[];
-  for(let j=-1;j<=n+1;j++)for(let i=-1;i<=n+1;i++){const gi=a*n+i,gj=b*n+j;let x=gi*CE,z=gj*CE;const J=jit(gi,gj),m=sst(6,11,G.nearest(x,z).d)*1.3;x+=J[0]*m;z+=J[1]*m;const y=G.H(x,z);V.push([x,y,z,G.H.D,G.H.steep])}
-  const NN=gridN(V,W,W),ix=[],cv=[];
-  for(let j=1;j<=n;j++)for(let i=1;i<=n;i++){const A=j*W+i,B=A+1,E=A+W,F=E+1,D=(V[A][3]+V[F][3])/2;if(D>74)continue;const t=[A,E,B,B,E,F];ix.push(...t);if(D<34)for(const k of t)cv.push(V[k][0],V[k][1],V[k][2])}
-  if(!ix.length)continue;
-  const m=mesh(V.flatMap(v=>[v[0],v[1],v[2]]),NN.flat(),V.flatMap(v=>[v[3],v[4]]),ix,G.ground);m.receiveShadow=m.castShadow=true;scene.add(m);
+ for(const key of tiles){const[a,b]=key.split(',').map(Number),V=[],S=LAND&&LAND.t[key],sy=S&&new Int16Array(dec(S),0,W*W),sd=S&&new Uint16Array(dec(S),W*W*2,W*W),ss=S&&new Uint8Array(dec(S),W*W*4,W*W),out=rec&&[];let c=0;
+  for(let j=-1;j<=n+1;j++)for(let i=-1;i<=n+1;i++){const gi=a*n+i,gj=b*n+j;let x=gi*CE,z=gj*CE;const J=jit(gi,gj);if(S){const D=sd[c]/256,m=sst(6,11,D)*1.3;V.push([x+J[0]*m,sy[c]/100,z+J[1]*m,D,ss[c]/120]);c++;continue}
+   const D0=G.nearest(x,z).d,m=sst(6,11,D0)*1.3;x+=J[0]*m;z+=J[1]*m;const y=G.H(x,z);V.push([x,y,z,Math.min(250,D0),G.H.steep]);if(out)out.push([y,Math.min(250,D0),G.H.steep])}
+  if(out)rec.t[key]=out;
+  const NN=gridN(V,W,W),cv=[];for(let j=1;j<=n;j++)for(let i=1;i<=n;i++){const A=j*W+i,F=A+W+1;if((V[A][3]+V[F][3])/2<34)for(const k of[A,A+W,A+1,A+1,A+W,F])cv.push(V[k][0],V[k][1],V[k][2])}
   if(cv.length)G.col.push(new Float32Array(cv));
-  if(++q%8===0){tick(q/tiles.size);await new Promise(r=>setTimeout(r))}}
+  const bk=Math.floor(a/2)+','+Math.floor(b/2);(blocks.get(bk)||blocks.set(bk,[]).get(bk)).push([V,NN]);
+  if(++q%16===0){tick(q/tiles.size);await new Promise(r=>setTimeout(r))}}
+ /* 120 m blocks: every 3 m close by, every 6 m further off, every 12 m far away. Far versions sit a little lower near the road and wear a skirt, so no gaps show */
+ const level=(bl,st)=>{const p=[],nr=[],t=[],ix=[];for(const[V,NN]of bl){const m=n/st+1,b0=p.length/3,id=(i,j)=>(1+j*st)*W+1+i*st;for(let j=0;j<m;j++)for(let i=0;i<m;i++){const k=id(i,j),v=V[k],lo=st>1?sst(26,9,v[3])*(st>2?2.2:.9):0;p.push(v[0],v[1]-lo,v[2]);nr.push(...NN[k]);t.push(v[3],v[4])}
+   for(let j=0;j<m-1;j++)for(let i=0;i<m-1;i++){if((V[id(i,j)][3]+V[id(i+1,j+1)][3])/2>74)continue;const A=b0+j*m+i,B=A+1,E=A+m,F=E+1;ix.push(A,E,B,B,E,F)}
+   if(st>1){const edge=(f,flip)=>{for(let q=0;q<m-1;q++){const a=f(q),b=f(q+1);if((V[id(...a)][3]+V[id(...b)][3])/2>74)continue;const s=p.length/3;for(const[i,j]of[a,b]){const k=b0+j*m+i;p.push(p[k*3],p[k*3+1]-st*1.3,p[k*3+2]);nr.push(nr[k*3],nr[k*3+1],nr[k*3+2]);t.push(t[k*2],t[k*2+1])}const A=b0+a[1]*m+a[0],B=b0+b[1]*m+b[0];flip?ix.push(A,B,s,B,s+1,s):ix.push(A,s,B,B,s,s+1)}};edge(i=>[i,0],true);edge(i=>[i,m-1],false);edge(j=>[0,j],false);edge(j=>[m-1,j],true)}}
+  return[p,nr,t,ix]};
+ for(const[k,bl]of blocks){const l=[1,2,4].map(s=>level(bl,s));if(!l[0][3].length)continue;const ms=l.map(([p,nr,t,ix])=>{const m=mesh(p,nr,t,ix,G.ground);m.receiveShadow=true;m.visible=false;scene.add(m);return m});ms[0].castShadow=true;ms[0].geometry.computeBoundingSphere();const c=ms[0].geometry.boundingSphere.center;G.land.push({m:ms,x:c.x,z:c.z,k:120})}
  {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<N;i++){x0=Math.min(x0,P.x[i]);x1=Math.max(x1,P.x[i]);z0=Math.min(z0,P.z[i]);z1=Math.max(z1,P.z[i])}
  G.cx=(x0+x1)/2;G.cz=(z0+z1)/2;G.minY=Math.min(...P.y);
  x0-=520;z0-=520;x1+=520;z1+=520;const CC=17,nx=Math.ceil((x1-x0)/CC),nz=Math.ceil((z1-z0)/CC),V=[],ix=[];
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*CC+(rnd()-.5)*8,z=z0+j*CC+(rnd()-.5)*8,y=G.H(x,z,1)-3.2;V.push([x,y,z,G.H.D])}
- for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const A=j*(nx+1)+i,B=A+1,E=A+nx+1,F=E+1;if(Math.min(V[A][3],V[B][3],V[E][3],V[F][3])<46)continue;ix.push(A,E,B,B,E,F)}
- scene.add(mesh(V.flatMap(v=>[v[0],v[1],v[2]]),gridN(V,nx+1,nz+1).flat(),V.flatMap(()=>[99,.5]),ix,G.ground));G.farV=V}
+ const F=LAND&&LAND.f&&LAND.nx===nx&&LAND.nz===nz,fy=F&&new Int16Array(dec(LAND.f),0,(nx+1)*(nz+1)),fd=F&&new Uint16Array(dec(LAND.f),(nx+1)*(nz+1)*2,(nx+1)*(nz+1)),FR=rec&&(rec.f=[],rec.nx=nx,rec.nz=nz,rec.f);let fc=0;
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*CC+(rnd()-.5)*8,z=z0+j*CC+(rnd()-.5)*8;if(F){V.push([x,fy[fc]/60,z,fd[fc]/64]);fc++;continue}const y=G.H(x,z,1)-3.2;V.push([x,y,z,G.H.D]);if(FR)FR.push([y,Math.min(1000,G.H.D)])}
+ const NF=gridN(V,nx+1,nz+1),BS=22;for(let bj=0;bj<nz;bj+=BS)for(let bi=0;bi<nx;bi+=BS){const mp=new Map(),p=[],nr=[],t=[],ix=[],v=k=>{let q=mp.get(k);if(q===undefined){q=p.length/3;mp.set(k,q);p.push(V[k][0],V[k][1],V[k][2]);nr.push(...NF[k]);t.push(99,.5)}return q};
+  for(let j=bj;j<Math.min(nz,bj+BS);j++)for(let i=bi;i<Math.min(nx,bi+BS);i++){const A=j*(nx+1)+i,B=A+1,E=A+nx+1,F=E+1;if(Math.min(V[A][3],V[B][3],V[E][3],V[F][3])<46)continue;ix.push(v(A),v(E),v(B),v(B),v(E),v(F))}if(ix.length)scene.add(mesh(p,nr,t,ix,G.ground))}G.farV=V}
  /* road ribbon: aT.x carries the distance from the centre line, so the shader can paint tracks and verges */
  {const U=[-5.8,-4.6,-3.55,-2.2,-1.1,0,1.1,2.2,3.55,4.6,5.8],Y=[-.8,-.16,-.02,.0,-.05,.05,-.05,.0,-.02,-.16,-.8],K=U.length,V=[],TT=[];
  for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);const bk=G.broken(i*DS);U.forEach((u,k)=>{const vx=P.x[i]+cx*u,vz=P.z[i]+sx*u;V.push([vx,P.y[i]+Y[k]+(k&&k<K-1?noise(i*.4,k*3)*.025+bk*(noise(i*.9,k*2.3)*.075-.03):0),vz]);TT.push(Math.min(Math.abs(u),G.nearest(vx,vz).d),bk)})}
  const NN=[];{const M=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],B=V[b],C=V[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){M[k][0]+=x;M[k][1]+=y;M[k][2]+=z}};for(let i=0;i<N-1;i++)if(rid[i]===rid[i+1])for(let k=0;k<K-1;k++){const a=i*K+k;f(a,a+1,a+K);f(a+1,a+K+1,a+K)}for(const m of M){const l=Math.hypot(...m)||1;NN.push(m[0]/l,m[1]/l,m[2]/l)}}
  for(const r of ROADS)for(let q0=r.i0;q0<r.i1;q0+=60){const e=Math.min(q0+60,r.i1),ix=[],cv=[];for(let i=0;i<e-q0;i++)for(let k=0;k<K-1;k++){const a=i*K+k,t=[a,a+1,a+K,a+1,a+K+1,a+K];ix.push(...t);for(const o of t)cv.push(...V[q0*K+o])}
-  const m=mesh(V.slice(q0*K,(e+1)*K).flat(),NN.slice(q0*K*3,(e+1)*K*3),TT.slice(q0*K*2,(e+1)*K*2),ix,G.ground);m.receiveShadow=true;scene.add(m);G.col.push(new Float32Array(cv))}}
+  const m=mesh(V.slice(q0*K,(e+1)*K).flat(),NN.slice(q0*K*3,(e+1)*K*3),TT.slice(q0*K*2,(e+1)*K*2),ix,G.roadMat);m.receiveShadow=true;scene.add(m);G.col.push(new Float32Array(cv));
+  /* far away the same strip with a quarter of the rows */
+  const ro=[],co=[0,2,5,8,10],f=[];for(let i=0;i<e-q0;i+=4)ro.push(i);ro.push(e-q0);for(let a=0;a<ro.length-1;a++)for(let b=0;b<4;b++){const A=ro[a]*K+co[b],B=ro[a]*K+co[b+1],E=ro[a+1]*K+co[b],F=ro[a+1]*K+co[b+1];f.push(A,B,E,B,F,E)}const g2=new THREE.BufferGeometry();for(const k in m.geometry.attributes)g2.setAttribute(k,m.geometry.attributes[k]);g2.setIndex(f);const md=((q0+e)>>1);G.land.push({m:[m],g:[m.geometry,g2],x:P.x[md],z:P.z[md],k:120})}}
 };
 }

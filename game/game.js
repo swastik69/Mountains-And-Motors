@@ -3,9 +3,10 @@
 const {clamp,mix,sst}=G,$=q=>document.querySelector(q),V3=THREE.Vector3;
 const load=t=>{$('#bar i').style.width=Math.round(t*100)+'%'};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('gr2.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('gr2.'+k,JSON.stringify(v))}catch(e){}}};
-const opt={paint:store.get('paint','snow'),mood:store.get('mood','morning'),lite:store.get('lite',false),mute:store.get('mute',false)};if(!G.MOODS[opt.mood])opt.mood='morning';
+const opt={paint:store.get('paint','snow'),mood:store.get('mood','morning'),gfx:store.get('gfx','auto'),mute:store.get('mute',false)};if(!G.MOODS[opt.mood])opt.mood='morning';
+const phone=matchMedia('(pointer:coarse)').matches,weak=(navigator.deviceMemory||8)<=3||(navigator.hardwareConcurrency||8)<=4,saved=store.get('tier',null);let tier=opt.gfx==='auto'?(saved??(phone?(weak?0:1):2)):opt.gfx|0,known=opt.gfx!=='auto'||saved!==null;
 const cv=$('#gl');let R;
-try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){throw new Error('This browser could not start 3D graphics (WebGL).')}
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:tier>0,powerPreference:'high-performance'})}catch(e){throw new Error('This browser could not start 3D graphics (WebGL).')}
 R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(58,1,.12,9500);
 /* soft studio-like reflections for paint and metal */
@@ -14,14 +15,18 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(58,1,.12,9500);
  scene.environment=pm.fromScene(e,.02).texture;scene.environmentIntensity=.55}
 load(.05);await new Promise(r=>setTimeout(r,30));
 await G.buildTerrain(scene,t=>load(.05+t*.6));load(.68);await new Promise(r=>setTimeout(r));
-G.buildSky(scene);G.buildScenery(scene,opt.lite);G.buildMoments(scene,cam);G.buildTrain(scene);G.buildAnimals(scene);G.buildNight(scene);load(.86);await new Promise(r=>setTimeout(r));
+G.lite=tier===0;G.buildSky(scene);G.buildScenery(scene,tier===0);G.buildMoments(scene,cam);G.buildTrain(scene);G.buildAnimals(scene);G.buildNight(scene);load(.86);await new Promise(r=>setTimeout(r));
 const B=G.buildBike(scene);B.poseArms(0,0);
 /* the oncoming motorcyclist has a simpler bike */
 const other=G.buildBiker(new THREE.Group()).root;{const m=G.mat.clone();G.hazeMat(m);m.onBeforeCompile=G.mat.onBeforeCompile;m.customProgramCacheKey=G.mat.customProgramCacheKey;m.color.set('#bfd0ff');other.traverse(o=>{if(o.isMesh&&o.material===G.mat)o.material=m})}
 const T=G.buildTraffic(scene,other);
 const b=await G.initPhysics();load(1);
+G.buildBlobs(scene);G.packAll(scene);await G.thin(B.root,tier===2?.55:tier?.4:.28,tier?.006:.012);G.freeze();
 const sun=G.sun;sun.castShadow=true;{const c=sun.shadow.camera;c.left=c.bottom=-44;c.right=c.top=44;c.near=10;c.far=320}sun.shadow.bias=-.0006;sun.shadow.normalBias=.07;sun.shadow.radius=3.2;
-let q=matchMedia('(pointer:coarse)').matches?1:0;const quality=()=>{const lv=opt.lite?2:q;R.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.5,1.15,1][lv]));sun.castShadow=lv<3;const sz=lv<2?2048:1024;if(sun.shadow.mapSize.x!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}size()};
+/* quality: a level (low, medium, high) and a live drawing size inside it */
+let ratio=1,TI=G.TIERS[tier];const maxR=()=>Math.min(devicePixelRatio||1,TI.r[1],phone?1.75:2);
+const applyRatio=r=>{ratio=clamp(r,Math.min(TI.r[0],maxR()),maxR());R.setPixelRatio(ratio);size()};
+const setTier=(t,r)=>{tier=t;TI=G.TIERS[t];G.setLook(scene,t,B.paintMat);sun.castShadow=TI.sh>0;if(TI.sh&&sun.shadow.mapSize.x!==TI.sh){sun.shadow.mapSize.set(TI.sh,TI.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}applyRatio(r??maxR())};
 /* The game is always landscape. A phone held upright gets the whole stage turned by 90 degrees; a tall window gets a wide picture. */
 const app=$('#app');let W=1,H=1,rot=false;
 const size=()=>{const w=innerWidth,h=innerHeight;rot=h>w&&matchMedia('(pointer:coarse)').matches;if(rot){W=h;H=w}else if(h>w*1.02){W=w;H=Math.round(Math.max(w*.5625,Math.min(h,330)))}else{W=w;H=h}
@@ -29,7 +34,7 @@ const size=()=>{const w=innerWidth,h=innerHeight;rot=h>w&&matchMedia('(pointer:c
 /* screen point -> stage point */
 const loc=e=>{if(rot)return[e.clientY,innerWidth-e.clientX];const r=app.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const narrow=()=>clamp(cam.aspect*1.38,.62,1);
-addEventListener('resize',size);let state='load';const coarse=matchMedia('(pointer:coarse)').matches;quality();
+addEventListener('resize',size);let state='load';const coarse=phone;setTier(tier);
 const mood=k=>{opt.mood=k;store.set('mood',k);G.setMood(k,R);document.querySelectorAll('#moods button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===k))};
 
 /* ---------- controls ---------- */
@@ -87,9 +92,9 @@ $('#paint').innerHTML=Object.entries(G.LIVERIES).map(([k,l])=>`<button data-k="$
 $('#moods').innerHTML=Object.entries(G.MOODS).map(([k,m])=>`<button data-k="${k}">${m.name}</button>`).join('');$('#moods').onclick=e=>{if(e.target.dataset.k)mood(e.target.dataset.k)};
 const home=()=>{if(G.mood&&G.mood!==opt.mood)G.setMood(opt.mood,R);G.train.reset();G.animals.reset();endStop();skip=null;G.dawn.reset();lyaw=lpit=0;b.place(G.roads[0],14);B.setFP(false);camMode=null;camInit=1;fork=null;c.auto=c.stop=false;$('#fork').classList.remove('on')};
 const begin=()=>{home();T.reset();T.waves=0;chais=0;shots=0;b.jumps=0;ended=0;secI=null;far=0;waveT=0;centre();show('ride');B.setFP(true,narrow());bird(0);$('#hint').textContent=tiltOn?'Tilt to steer, drag to look around':coarse?'Left thumb steers, right thumb looks around':'Arrow keys: steer, accelerate, brake. R to reverse, F to wave, M for map, drag to look';$('#hint').classList.remove('off');setTimeout(()=>$('#hint').classList.add('off'),9000)};
-const pause=()=>{if(state==='ride'){$('#fps').textContent=`Smoothness: ${Math.min(120,Math.round(1000/ft))} frames a second`;show('pause');c.gas=c.brake=c.rev=false;document.querySelectorAll('.pedal').forEach(e=>e.classList.remove('on'))}};
+const pause=()=>{if(state==='ride'){$('#fps').textContent=`Smoothness: ${Math.min(120,Math.round(1000/ft))} frames a second, ${TI.name.toLowerCase()} graphics`;show('pause');c.gas=c.brake=c.rev=false;document.querySelectorAll('.pedal').forEach(e=>e.classList.remove('on'))}};
 $('#ride').onclick=askRide;$('#again').onclick=$('#restart').onclick=begin;$('#pauseB').onclick=pause;$('#resume').onclick=()=>{centre();show('ride')};for(const e of document.querySelectorAll('.toMenu'))e.onclick=()=>{home();show('menu')};
-const lbl=()=>{$('#lite').textContent=opt.lite?'Graphics: light':'Graphics: full';$('#mute').textContent=opt.mute?'Sound: off':'Sound: on'};$('#lite').onclick=()=>{opt.lite=!opt.lite;store.set('lite',opt.lite);quality();lbl()};$('#mute').onclick=()=>{opt.mute=!opt.mute;store.set('mute',opt.mute);snd.mute(opt.mute);lbl()};lbl();
+const lbl=()=>{$('#lite').textContent='Graphics: '+(opt.gfx==='auto'?'auto':G.TIERS[opt.gfx].name.toLowerCase());$('#mute').textContent=opt.mute?'Sound: off':'Sound: on'};$('#lite').onclick=()=>{opt.gfx=opt.gfx==='auto'?0:opt.gfx===2?'auto':opt.gfx+1;store.set('gfx',opt.gfx);setTier(opt.gfx==='auto'?(store.get('tier',null)??(phone?1:2)):opt.gfx);gov.reset();lbl()};$('#mute').onclick=()=>{opt.mute=!opt.mute;store.set('mute',opt.mute);snd.mute(opt.mute);lbl()};lbl();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
 /* ---------- routes: signs at each fork, map choice, and the choice while riding ---------- */
@@ -176,13 +181,13 @@ const pose=dt=>{B.root.position.set(b.p.x,b.vis,b.p.z);B.root.rotation.set(0,-b.
  B.dial(b.speed*3.6,b.vf<-.15||c.rev?'R':b.speed<.3?'N':b.gear);B.root.updateMatrixWorld(true);
  dt0-=dt;if(b.ground&&b.speed>5&&dt0<0&&state==='ride'&&!B.fp){dt0=.05;const e=B.dp[di++%B.dp.length],fx=Math.sin(b.yaw),fz=-Math.cos(b.yaw);Object.assign(e,{t:0,x:b.p.x-fx*.85,y:b.vis+.08,z:b.p.z-fz*.85,vx:fx*2.2,vy:.7+Math.random()*.7,vz:fz*2.2,s:.04+Math.random()*.04})}
  B.dp.forEach((e,i)=>{e.t+=dt;const l=e.t/.75;e.x+=e.vx*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;const s=l>1?0:e.s*(.5+l*1.6)*(1-l*l);sv.set(s,s,s);M.compose(pv.set(e.x,e.y,e.z),Q.identity(),sv);B.dust.setMatrixAt(i,M)});B.dust.instanceMatrix.needsUpdate=true};
-const cull=()=>{const x=birdOn?mix(b.p.x,skyL.x,.6):b.p.x,z=birdOn?mix(b.p.z,skyL.z,.6):b.p.z,L=opt.lite||q>1,D=birdOn?430:L?250:360,sm=birdOn?60:L?85:130;for(const o of G.segs){const w=o.userData.p||(o.userData.p=G.at(o.userData.s)),d=Math.hypot(w.x-x,w.z-z);o.visible=d<D;if(o.visible)for(const m of o.children){const u=m.userData;if(u.small)m.visible=d<sm;if(u.lod){const w=u.lod[birdOn||d>(u.small||u.k[0]==='f'?q||L?52:75:L?62:q?80:118)?1:0];if(m.geometry!==w)m.geometry=w;m.castShadow=birdOn||d<150}}}};
+const cull=()=>{{const cx=cam.position.x,cz=cam.position.z,a=TI.land,z1=a*2;for(const l of G.land){const d=Math.hypot(l.x-cx,l.z-cz)-(birdOn?90:0),n=d<a?0:d<z1?1:2;if(l.g){const w=l.g[n?1:0];if(l.m[0].geometry!==w)l.m[0].geometry=w}else if(l.n!==n){l.n=n;l.m.forEach((m,i)=>m.visible=i===n)}}for(const m of G.props)m.visible=(m.position.x-cx)**2+(m.position.z-cz)**2<(birdOn?250000:tier?44000:26000)}const x=birdOn?mix(b.p.x,skyL.x,.6):b.p.x,z=birdOn?mix(b.p.z,skyL.z,.6):b.p.z,D=birdOn?430:TI.trees,sm=birdOn?60:TI.small;for(const o of G.segs){const w=o.userData.p||(o.userData.p=G.at(o.userData.s)),d=Math.hypot(w.x-x,w.z-z);o.visible=d<D;if(o.visible)for(const m of o.children){const u=m.userData;if(u.small)m.visible=d<sm;if(u.lod){const w=u.lod[birdOn||d>(u.small||u.k[0]==='f'?TI.lod*.72:TI.lod)?1:0];if(m.geometry!==w)m.geometry=w;m.castShadow=birdOn||d<120}}}};
 const drops=(()=>{const n=54,m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:'#e2f8ff',emissive:'#7fc8e0',emissiveIntensity:.5,transparent:true,opacity:.85}),n);m.frustumCulled=false;scene.add(m);const p=Array.from({length:n},()=>({t:9}));let k=0;return{hit(v){const fx=Math.sin(b.yaw),fz=-Math.cos(b.yaw);for(let q=0;q<2;q++)for(const s of[-1,1]){const r=Math.random,e=p[k++%n],a=.5+r()*.9;Object.assign(e,{t:0,x:b.p.x+fx*.8,y:b.vis+.1,z:b.p.z+fz*.8,vx:-fz*s*a*v*.45+fx*v*(.5+r()*.5),vy:1.2+r()*v*.42,vz:fx*s*a*v*.45+fz*v*(.5+r()*.5),s:.012+r()*.026})}},
  step(dt){p.forEach((e,i)=>{e.t+=dt;if(e.t<1){e.vy-=8.5*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.z+=e.vz*dt}const s=e.t<1?e.s*(1-e.t*.6):0;sv.set(s,s*1.3,s);M.compose(pv.set(e.x||0,e.y||0,e.z||0),Q.identity(),sv);m.setMatrixAt(i,M)});m.instanceMatrix.needsUpdate=true}}})();
-let wt=0;const nature=dt=>{G.animWater(t);G.animSmoke(dt);G.animBirds(t,b.p.x,b.vis,b.p.z,b.yaw);drops.step(dt);if((wt-=dt)<0){wt=.2;let d=G.riverAt(b.p.x,b.p.z).d-5;for(const f of G.falls)d=Math.min(d,Math.hypot(f.x-b.p.x,f.z-b.p.z)*.8-5);wet=clamp(1-d/42,0,1)**1.6;
-  const c=cam.position,L=opt.lite||q>1?.62:1;for(const[m,p,far]of G.near){const d2=c.distanceToSquared(p);m.visible=d2<(birdOn?620*620:far*far*L*L);const u=m.userData.lod;if(u){const w=u[birdOn||d2>(q||opt.lite?8100:16900)?1:0];if(m.geometry!==w)m.geometry=w}}}};
+let wt=0;const nature=dt=>{G.animWater(t,b.p.x,b.p.z);G.animSmoke(dt);G.animBirds(t,b.p.x,b.vis,b.p.z,b.yaw);drops.step(dt);if((wt-=dt)<0){wt=.2;let d=G.riverAt(b.p.x,b.p.z).d-5;for(const f of G.falls)d=Math.min(d,Math.hypot(f.x-b.p.x,f.z-b.p.z)*.8-5);wet=clamp(1-d/42,0,1)**1.6;
+  const c=cam.position,L=TI.near;for(const[m,p,far]of G.near){const d2=c.distanceToSquared(p);m.visible=d2<(birdOn?620*620:far*far*L*L);const u=m.userData.lod;if(u){const at=(m.userData.at||130)*(tier===2?1:tier?.8:.62),w=u[birdOn||d2>at*at?1:0];if(m.geometry!==w)m.geometry=w}}}};
 const world=()=>{G.wind.value=t;G.clouds.position.x=Math.sin(t*.01)*60;G.sky.position.copy(cam.position);
- const d=G.haze.sunDir.value,tx=88/sun.shadow.mapSize.x,fx=b.p.x+Math.sin(b.yaw)*30,fz=b.p.z-Math.cos(b.yaw)*30;sun.target.position.set(Math.round(fx/tx)*tx,Math.round(b.vis/tx)*tx,Math.round(fz/tx)*tx);sun.position.copy(sun.target.position).addScaledVector(d,150);G.stepNight(b,cam,H*R.getPixelRatio());cull()};
+ const d=G.haze.sunDir.value,tx=88/sun.shadow.mapSize.x,fx=b.p.x+Math.sin(b.yaw)*30,fz=b.p.z-Math.cos(b.yaw)*30;sun.target.position.set(Math.round(fx/tx)*tx,Math.round(b.vis/tx)*tx,Math.round(fz/tx)*tx);sun.position.copy(sun.target.position).addScaledVector(d,150);G.stepNight(b,cam,H*R.getPixelRatio());G.stepBlobs(!sun.castShadow,b,T);cull()};
 
 /* ---------- speech bubble that follows a person or vehicle ---------- */
 let bub=null;const say=(s,o,h)=>{bub={o,h,t:2.3};$('#bub').textContent=s};
@@ -194,14 +199,26 @@ const ride=()=>{const i=readInput(1/60);if(stop&&stop.phase!=='slow'){i.gas=i.re
  forks();const z=G.secAt(b.s);if(z!==secI){secI=z;if(z.name&&!birdOn&&!stop&&!(G.dawn.on&&z.name==='Kanchenjunga View')&&!(fork===b.road)){toast(z.name,Math.round(3070+b.p.y)+' m');if(/pass|village|top|view|tumling/i.test(z.name))snd.bell()}}
  if(b.lost>=1&&!fade)fade=.001;c.stop=b.done;
  if(b.done&&b.speed<.3&&!ended){ended=1;const r=G.route();$('#eVia').textContent=`${r[1].name} and ${r[3].name}`;$('#eKm').textContent=(far/1000).toFixed(1)+' km';$('#eWave').textContent=T.waves;$('#eChai').textContent=chais;$('#ePanda').textContent=G.animals.found?'Found':'Hidden';$('#eCard').textContent=`${album.count()} of ${G.cards.length}`;snd.bell();setTimeout(()=>{if(state==='ride')show('end')},900)}};
-let hudT=0;const hud=dt=>{if((hudT-=dt)>0)return;hudT=.05;if(state==='ride'){G.miniMap($('#miniC'),b);$('#dist').textContent=(remain()/1000).toFixed(1)+' km';$('#wave').classList.toggle('near',(!!T.near||G.animals.near)&&waveT<=0)}};
-let last=0,ac=0,ft=16,fc=0;
-const frame=dt=>{t+=dt;if(state==='ride'){ac=Math.min(ac+dt,.1);while(ac>=1/60){ride();ac-=1/60}if(fade){fade+=dt*2.2;if(fade>=1&&b.lost){b.place(b.road,Math.max(b.road.s0+2,b.s-12));camInit=1}if(fade>=2)fade=0;$('#fade').style.opacity=fade?1-Math.abs(1-fade):0}}
- if(toastT>0&&(toastT-=dt)<=0)$('#toast').classList.remove('on');if(state!=='pause'&&!(state==='map'&&mapBack==='ride')&&!(state==='album'&&albumBack!=='menu')&&state!=='end'){pose(dt);camera(dt)}{const ev=state==='pause'||state==='map'||state==='album'?0:G.stepDawn(dt,b,R);if(ev===1)snd.song();if(ev===2&&!stop){toast('Kanchenjunga','First light, 8,586 m')}}nature(dt);world();hud(dt);bubble(dt);snd.update(dt,state==='ride')};
-let sh=0;R.shadowMap.autoUpdate=false;const loop=n=>{requestAnimationFrame(loop);if(!G.manual){sh^=1;if(sh||q<1&&!opt.lite)R.shadowMap.needsUpdate=true}if(G.manual)return;const dt=Math.min(.05,(n-last)/1000||.016),raw=n-last;last=n;frame(dt);R.render(scene,cam);
- if(raw<200)ft=mix(ft,raw,.04);if(++fc>110&&!opt.lite&&q<3&&ft>27){q++;fc=0;ft=18;quality()}};
-G.dbg={b,c,begin,show,mood,frame,R,scene,cam,T,B,bird,wave,openMap,opt,choose,get bird_(){return birdOn},skipBird(){bT=bDur},stepOnly:n=>{for(let i=0;i<n;i++)ride()},act,rideOn,openAlbum,album,shoot,get stop_(){return stop},get offer_(){return offer},shot(){for(let i=0;i<30;i++)frame(1/60);R.shadowMap.needsUpdate=true;R.render(scene,cam)}};
-mood(opt.mood);home();frame(.016);R.shadowMap.needsUpdate=true;R.render(scene,cam);document.body.classList.add('ready');show('menu');requestAnimationFrame(loop);
+let hudT=0;const hud=dt=>{if((hudT-=dt)>0)return;hudT=tier?.05:.1;if(state==='ride'){G.miniMap($('#miniC'),b);$('#dist').textContent=(remain()/1000).toFixed(1)+' km';$('#wave').classList.toggle('near',(!!T.near||G.animals.near)&&waveT<=0)}};
+/* the ride is worked out 60 times a second; screens run at 60, 90 or 120. Draw the bike between the last two steps so it always glides */
+const was={x:0,y:0,z:0,yaw:0,vis:0,pitch:0,lean:0,dip:0,steer:0,ok:false},now={},keep=()=>{was.x=b.p.x;was.y=b.p.y;was.z=b.p.z;for(const k of['yaw','vis','pitch','lean','dip','steer'])was[k]=b[k];was.ok=true};
+const glide=on=>{if(on){now.on=false;if(state!=='ride'||!was.ok)return;const a=clamp(ac*60,0,1),dx=b.p.x-was.x,dz=b.p.z-was.z;if(dx*dx+dz*dz>4)return;now.on=true;now.x=b.p.x;now.y=b.p.y;now.z=b.p.z;b.p.x=was.x+dx*a;b.p.y=mix(was.y,now.y,a);b.p.z=was.z+dz*a;for(const k of['yaw','vis','pitch','lean','dip','steer']){now[k]=b[k];b[k]=mix(was[k],b[k],a)}}else if(now.on){b.p.x=now.x;b.p.y=now.y;b.p.z=now.z;for(const k of['yaw','vis','pitch','lean','dip','steer'])b[k]=now[k]}};
+let last=0,ac=0,ft=16;
+/* the governor: watches the frame time, first trims the drawing size, then the level, and settles on a steady 30 if 60 cannot be held */
+const gov=(()=>{let s=0,n=0,good=0,ban=0,raised=0,half=false;return{get half(){return half},reset(){s=n=good=0;half=false},
+ tick(raw){if(raw>250||document.hidden)return;s+=Math.min(raw,120);if(++n<40)return;const a=s/n;s=n=0;const T=half?36:20.5,t=performance.now(),lo=Math.min(TI.r[0],maxR()),auto=opt.gfx==='auto';
+  if(a>T){good=0;if(raised){raised=0;ban=t+90000}if(ratio>lo+.01){applyRatio(ratio*(a>T*1.7?.72:.86));return}if(auto&&tier>0){setTier(tier-1);store.set('tier',tier);return}if(!half&&a>21&&tier===0){half=true;return}}
+  else if(++good>9&&t>ban&&!half&&ratio<maxR()-.01){good=0;raised=1;applyRatio(ratio*1.1)}else if(good>6)raised=0}}})();
+const frame=dt=>{t+=dt;if(state==='ride'){ac=Math.min(ac+dt,.1);while(ac>=1/60){keep();ride();ac-=1/60}if(fade){fade+=dt*2.2;if(fade>=1&&b.lost){b.place(b.road,Math.max(b.road.s0+2,b.s-12));camInit=1}if(fade>=2)fade=0;$('#fade').style.opacity=fade?1-Math.abs(1-fade):0}}
+ if(toastT>0&&(toastT-=dt)<=0)$('#toast').classList.remove('on');if(state!=='pause'&&!(state==='map'&&mapBack==='ride')&&!(state==='album'&&albumBack!=='menu')&&state!=='end'){glide(1);pose(dt);camera(dt)}else now.on=false;{const ev=state==='pause'||state==='map'||state==='album'?0:G.stepDawn(dt,b,R);if(ev===1)snd.song();if(ev===2&&!stop){toast('Kanchenjunga','First light, 8,586 m')}}nature(dt);world();hud(dt);bubble(dt);snd.update(dt,state==='ride');glide(0)};
+let sh=0;R.shadowMap.autoUpdate=false;const loop=n=>{requestAnimationFrame(loop);if(G.manual)return;const raw=n-last;if(gov.half&&raw<30)return;last=n;const dt=Math.min(.05,raw/1000||.016);frame(dt);sh^=1;if(sun.castShadow&&(sh||tier===2&&!phone))R.shadowMap.needsUpdate=true;R.render(scene,cam);if(raw<200){ft=mix(ft,raw,.04);gov.tick(raw)}};
+/* a phone that runs out of graphics memory drops the picture: say so and offer a lighter start */
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();store.set('tier',0);G.manual=1;const d=$('#lost');d.hidden=false});$('#lostB').onclick=()=>location.reload();
+G.dbg={setTier,get tier(){return tier},get ratio(){return ratio},gov,applyRatio,b,c,begin,show,mood,frame,R,scene,cam,T,B,bird,wave,openMap,opt,choose,get bird_(){return birdOn},skipBird(){bT=bDur},stepOnly:n=>{for(let i=0;i<n;i++)ride()},act,rideOn,openAlbum,album,shoot,get stop_(){return stop},get offer_(){return offer},shot(){for(let i=0;i<30;i++)frame(1/60);R.shadowMap.needsUpdate=true;R.render(scene,cam)}};
+mood(opt.mood);home();frame(.016);R.shadowMap.needsUpdate=true;R.render(scene,cam);G.warm(R,scene,cam);
+/* first visit: time a few real frames and pick the level that this phone can hold */
+if(!known&&!G.manual){const gl=R.getContext(),px=new Uint8Array(4),go=()=>{R.shadowMap.needsUpdate=sun.castShadow;R.render(scene,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};go();const t0=performance.now();let k=0;while(k<4&&performance.now()-t0<450){go();k++}const ms=(performance.now()-t0)/k;const t=ms<(phone?9:16)?2:ms<26?1:0;if(t!==tier)setTier(t);if(ms>34)applyRatio(ratio*.8);store.set('tier',tier)}
+document.body.classList.add('ready');show('menu');requestAnimationFrame(loop);
 /* allowing the sensor reloads the page: carry straight on */
 if(Date.now()-store.get('ride',0)<60000){store.set('ride',0);await permReady;if(mState==='granted')askRide()}
 })().catch(e=>window.fail(e&&e.message||e));
