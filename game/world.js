@@ -7,16 +7,21 @@ const noise=createNoise2D(rnd);
 Object.assign(G,{clamp,mix,sst,rnd,noise});
 
 /* THE ROAD NETWORK. Each road is a list of points [x, z, height, left side, right side, place name].
-   Sides: up = rock wall, drop = abyss, meadow, wood, tea = tea garden, village.
+   Sides: up = rock wall, drop = abyss, meadow, wood, tea = tea garden, village, river = a wild river beside the road.
    All roads leave and enter a junction heading straight up the map, so they join smoothly. */
-const PROF={up:[1.35,.3],drop:[-1.7,-1.05],meadow:[-.08,-.4],wood:[.2,.33],tea:[.34,.42],village:[-.02,-.25]};
+const PROF={up:[1.35,.3],drop:[-1.7,-1.05],meadow:[-.08,-.4],wood:[.2,.33],tea:[.34,.42],village:[-.02,-.25],river:[-.12,.12]};
 const ROADS=G.roads=[
  {id:'A',name:'Tonglu road',next:['U1','D1'],p:[[0,0,0,'meadow','meadow','Tonglu top'],[0,-60,-1,'up','drop'],[34,-130,-7,'up','drop','First steep'],[50,-200,-17,'up','drop'],[10,-270,-22,'wood','meadow'],[-28,-335,-17,'wood','drop'],[-6,-395,-14,'meadow','meadow','Tonglu fork'],[0,-425,-15,'meadow','meadow'],[0,-450,-16]]},
  {id:'U1',name:'Ridge Pass',dir:'up',side:-1,next:['B'],p:[[0,-450,-16,'wood','meadow'],[0,-464,-16.3,'wood','meadow'],[-22,-495,-14,'up','drop'],[-70,-540,-4,'up','drop','The climb'],[-125,-592,9,'up','drop'],[-122,-660,22,'up','drop'],[-168,-722,33,'drop','drop','Ridge Pass'],[-186,-800,38,'drop','drop'],[-150,-880,29,'up','drop','Big descent'],[-90,-932,14,'wood','drop'],[-38,-988,-9,'wood','drop'],[-6,-1042,-18.6,'meadow','meadow'],[0,-1075,-19.5,'meadow','meadow'],[0,-1100,-20]]},
- {id:'D1',name:'Tea Valley',dir:'down',side:1,next:['B'],p:[[0,-450,-16,'meadow','wood'],[0,-464,-16.3,'meadow','wood'],[22,-495,-19,'up','drop'],[75,-537,-28,'up','drop','Long drop'],[130,-584,-41,'up','tea'],[142,-652,-52,'tea','tea','Tea Valley'],[178,-722,-59,'tea','village'],[172,-800,-62,'village','village','Tea Valley village'],[122,-862,-60,'tea','tea'],[108,-930,-50,'wood','wood','Rhododendron wood'],[58,-988,-32,'wood','wood'],[10,-1042,-21.2,'meadow','meadow'],[0,-1075,-20,'meadow','meadow'],[0,-1100,-20]]},
- {id:'B',name:'Chitrey road',next:['U2','D2'],p:[[0,-1100,-20,'meadow','meadow','Prayer flag pass'],[0,-1125,-20.5,'meadow','up'],[-36,-1190,-24,'drop','up'],[-48,-1262,-33,'drop','up','Steep wall'],[0,-1330,-40,'wood','wood'],[12,-1400,-36,'wood','meadow','Chitrey fork'],[0,-1455,-34,'meadow','meadow'],[0,-1480,-34]]},
+ {id:'D1',name:'Tea Valley',dir:'down',side:1,next:['B'],p:[[0,-450,-16,'meadow','wood'],[0,-464,-16.3,'meadow','wood'],[20,-490,-18,'drop','up'],[70,-504,-21.8,'drop','up','Four hairpins'],[128,-508,-26,'drop','up'],
+  [146,-515,-27.6,'drop','up','Hairpin 1'],[151,-526,-28.6,'drop','up'],[144,-537,-29.6,'up','drop'],[126,-542,-31,'up','drop'],[84,-544,-34.4,'up','drop'],[64,-550,-36,'up','drop','Hairpin 2'],[58,-561,-37,'up','drop'],[64,-572,-38,'drop','up'],[82,-577,-39.4,'drop','up'],[126,-579,-43,'drop','up'],
+  [146,-585,-44.6,'drop','up','Hairpin 3'],[152,-596,-45.6,'drop','up'],[145,-607,-46.6,'up','drop'],[127,-612,-48,'up','drop'],[88,-615,-51,'up','drop'],[68,-621,-52.6,'up','drop','Hairpin 4'],[62,-632,-53.6,'up','drop'],[70,-643,-54.6,'wood','meadow'],[92,-652,-56,'tea','river','Tea Valley'],
+  [134,-672,-59,'tea','river','Wild river road'],[170,-728,-61.5,'tea','river'],[168,-800,-62,'village','river','Tea Valley village'],[124,-862,-60,'tea','river'],[108,-928,-50,'wood','wood','Rhododendron wood'],[58,-988,-32,'wood','wood'],[10,-1042,-21.2,'meadow','meadow'],[0,-1075,-20,'meadow','meadow'],[0,-1100,-20]]},
+ {id:'B',name:'Chitrey road',next:['U2','D2'],p:[[0,-1100,-20,'meadow','meadow','Prayer flag pass'],[0,-1125,-20.5,'meadow','up'],[-36,-1190,-24,'drop','up'],[-48,-1262,-33,'drop','up','Steep wall'],[0,-1330,-40,'village','village','Phoolgaon'],[12,-1400,-36,'wood','meadow','Chitrey fork'],[0,-1455,-34,'meadow','meadow'],[0,-1480,-34]]},
  {id:'U2',name:'Kanchenjunga View',dir:'up',side:1,next:['C'],p:[[0,-1480,-34,'meadow','wood'],[0,-1494,-34,'meadow','wood'],[24,-1525,-31,'drop','up'],[80,-1562,-20,'drop','up','Stone stairs'],[148,-1594,-6,'drop','up'],[164,-1662,6,'drop','up'],[122,-1724,18,'drop','up'],[140,-1792,28,'drop','drop','Kanchenjunga View'],[172,-1862,30,'drop','drop'],[140,-1940,18,'drop','up','Cloud descent'],[85,-1992,2,'drop','up'],[42,-2048,-19,'drop','wood'],[6,-2102,-27.4,'meadow','meadow'],[0,-2135,-28,'meadow','meadow'],[0,-2160,-28]]},
- {id:'D2',name:'Pine Forest',dir:'down',side:-1,next:['C'],p:[[0,-1480,-34,'wood','meadow'],[0,-1494,-34.2,'wood','meadow'],[-24,-1525,-38,'drop','up'],[-75,-1562,-47,'drop','up','Into the pines'],[-135,-1594,-59,'wood','wood'],[-158,-1662,-69,'wood','wood','Pine Forest'],[-130,-1732,-75,'wood','wood'],[-162,-1802,-77,'village','wood','Woodcutters hamlet'],[-156,-1882,-75,'wood','wood'],[-110,-1950,-65,'wood','up','Way back up'],[-68,-2012,-51,'drop','up'],[-28,-2072,-34,'meadow','wood'],[-4,-2116,-28.8,'meadow','meadow'],[0,-2135,-28.4,'meadow','meadow'],[0,-2160,-28]]},
+ {id:'D2',name:'Pine Forest',dir:'down',side:-1,next:['C'],p:[[0,-1480,-34,'wood','meadow'],[0,-1494,-34.2,'wood','meadow'],[-20,-1520,-36,'up','drop'],[-72,-1534,-41,'up','drop','Twin hairpins'],[-128,-1539,-46,'up','drop'],[-146,-1546,-47.6,'up','drop','Hairpin 1'],[-151,-1557,-48.6,'up','drop'],[-144,-1568,-49.6,'drop','up'],[-126,-1573,-51,'drop','up'],
+  [-84,-1576,-54.6,'drop','up'],[-64,-1582,-56.4,'drop','up','Hairpin 2'],[-58,-1593,-57.4,'drop','up'],[-65,-1604,-58.4,'up','drop'],[-84,-1610,-60,'up','meadow'],[-130,-1628,-64,'wood','river','River in the pines'],[-160,-1680,-69,'wood','river','Pine Forest'],[-136,-1745,-74,'wood','river'],[-160,-1808,-76,'village','river','Woodcutters hamlet'],
+  [-154,-1884,-74,'wood','river'],[-110,-1950,-64,'wood','up','Way back up'],[-68,-2012,-50,'drop','up'],[-28,-2072,-34,'meadow','wood'],[-4,-2116,-28.8,'meadow','meadow'],[0,-2135,-28.4,'meadow','meadow'],[0,-2160,-28]]},
  {id:'C',name:'Tumling road',next:[],p:[[0,-2160,-28,'meadow','meadow'],[0,-2185,-28.6,'up','drop'],[40,-2252,-35,'up','drop','Last bend'],[28,-2332,-43,'wood','meadow'],[-10,-2392,-46,'village','village','Tumling'],[0,-2460,-45,'village','village'],[0,-2545,-45]]}];
 const DS=2,X=[],Y=[],Z=[],HH=[],rid=[],secOf=[],la=[],lb=[],ra=[],rb=[];G.sections=[];
 ROADS.forEach((r,ri)=>{r.i=ri;r.by={};const q=r.p,e=q.length-1,c=new THREE.CatmullRomCurve3(q.map(v=>new THREE.Vector3(v[0],0,v[1])),false,'centripetal');
@@ -28,6 +33,7 @@ ROADS.forEach((r,ri)=>{r.i=ri;r.by={};const q=r.p,e=q.length-1,c=new THREE.Catmu
  for(let k=0;k<n;k++){const a=a0+len*k/(n-1),v=c.getPointAt(a/T);X.push(v.x);Z.push(v.z);rid.push(ri);let g=0;while(g<e-1&&a>=cs[g+1])g++;yy.push(mix(q[g][2],q[g+1][2],(a-cs[g])/(cs[g+1]-cs[g])));sg.push(g);const l=PROF[q[g][3]],R=PROF[q[g][4]];W[0].push(l[0]);W[1].push(l[1]);W[2].push(R[0]);W[3].push(R[1])}
  const bl=(A,rr,p)=>{for(;p--;){const b=A.slice();for(let k=0;k<n;k++){let t=0,w=0;for(let o=-rr;o<=rr;o++){const j=clamp(k+o,0,n-1);t+=b[j];w++}A[k]=t/w}}return A};
  const ya=yy[0],yb=yy[n-1];bl(yy,9,3);const d0=ya-yy[0],d1=yb-yy[n-1];for(let k=0;k<n;k++){const w0=sst(26,0,k),w1=sst(26,0,n-1-k);yy[k]+=d0*w0+d1*w1+Math.sin(k*.21)*.1*(1-w0)*(1-w1)}
+ for(let q=0;q<4;q++){const bx=X.slice(r.i0),bz=Z.slice(r.i0);for(let k=6;k<n-6;k++){const w=sst(5,14,Math.min(k,n-1-k));X[r.i0+k]=mix(bx[k],(bx[k-2]+bx[k-1]+bx[k]+bx[k+1]+bx[k+2])/5,w);Z[r.i0+k]=mix(bz[k],(bz[k-2]+bz[k-1]+bz[k]+bz[k+1]+bz[k+2])/5,w)}}
  Y.push(...yy);W.forEach(w=>bl(w,7,2));la.push(...W[0]);lb.push(...W[1]);ra.push(...W[2]);rb.push(...W[3]);
  q.slice(0,e).forEach((v,g)=>{const o={L:v[3],R:v[4],name:v[5],road:r,s0:0};G.sections.push(o);const k=sg.indexOf(g);if(k>=0){o.s0=r.s0+k*DS;const l=sg.lastIndexOf(g);o.l=(l-k+1)*DS;for(let z=k;z<=l;z++)secOf[r.i0+z]=o}});
  for(let k=0;k<n;k++){const a=r.i0+Math.max(0,k-1),b=r.i0+Math.min(n-1,k+1);HH.push(Math.atan2(X[b]-X[a],-(Z[b]-Z[a])))}});
@@ -45,6 +51,7 @@ G.secAt=s=>secOf[clamp(Math.round(s/DS),0,N-1)];
 /* the player's chosen way: which branch each fork uses */
 G.pick={A:'U1',B:'U2'};
 G.nextRoad=r=>r.nx.length>1?G.road(G.pick[r.id]):r.nx[0];
+G.prevRoad=r=>{const rt=G.route(),i=rt.indexOf(r);return i>0?rt[i-1]:i===0?null:ROADS.find(q=>q.next.includes(r.id))};
 G.ahead=(r,s,d)=>{s+=d;while(s>r.s1){const n=G.nextRoad(r);if(!n){s=r.s1;break}s=n.s0+(s-r.s1);r=n}return Object.assign(G.at(s),{road:r,s})};
 G.route=()=>{const o=[];let r=ROADS[0];while(r){o.push(r);r=G.nextRoad(r)}return o};
 /* follow one road only (so a neighbouring branch never grabs the bike) */
@@ -63,6 +70,25 @@ G.nearest=(x,z,list)=>{let b=1e12,bi=0;for(const i of list||near(x,z,24)){const 
  nr.u=dx*Math.cos(h)+dz*Math.sin(h);nr.d=Math.abs(nr.u);if(Math.sqrt(b)>nr.d+DS*1.6)nr.d=Math.sqrt(b);
  nr.s=bi*DS+al;nr.y=mix(P.y[bi],P.y[j],Math.abs(al)/DS);nr.i=bi;return nr};
 
+/* WATER. falls: a sheer wall beside the road, the stream runs across broken tarmac and over the edge.
+   rivers: follow the road at a distance, always flowing down. */
+G.falls=[['First steep',22,-1,'Laughing Falls'],['The climb',34,-1,'Ridge Falls'],['Steep wall',26,1,'Silver Falls'],['Stone stairs',34,1,'Cloud Falls'],['Last bend',24,-1,'Tumling Falls']].map(([n,o,side,name])=>{const s=G.sec(n).s0+o,q=G.at(s);return{name,s,side,x:q.x,y:q.y,z:q.z,h:q.h,H:name==='Cloud Falls'?27:name==='Laughing Falls'?23:19}});
+const RV=(id,a,b,off)=>{const p=[];let y=1e9;for(let s=a;s<=b;s+=3){const q=G.at(s),o=off+Math.sin(s*.045)*1.1;y=Math.min(y-.012,q.y-1.9);p.push([q.x+Math.cos(q.h)*o,y,q.z+Math.sin(q.h)*o])}
+ for(let k=0;k<4;k++)for(let i=1;i<p.length-1;i++)for(const c of[0,1,2])p[i][c]=(p[i-1][c]+p[i][c]*2+p[i+1][c])/4;
+ const b0=[1e9,-1e9,1e9,-1e9];for(const v of p){b0[0]=Math.min(b0[0],v[0]);b0[1]=Math.max(b0[1],v[0]);b0[2]=Math.min(b0[2],v[2]);b0[3]=Math.max(b0[3],v[2])}return{p,b:b0,n:p.length}};
+G.rivers=[RV('D1',G.sec('Tea Valley').s0+2,G.sec('Rhododendron wood').s0+6,14.6),RV('D2',G.sec('River in the pines').s0+4,G.sec('Way back up').s0+4,14.6)];
+const rq={d:1e9,y:0,t:0};G.riverAt=(x,z)=>{rq.d=1e9;for(const r of G.rivers){if(x<r.b[0]-46||x>r.b[1]+46||z<r.b[2]-46||z>r.b[3]+46)continue;for(let i=0;i<r.n;i++){const v=r.p[i],d=(x-v[0])**2+(z-v[2])**2;if(d<rq.d){rq.d=d;rq.y=v[1];rq.t=Math.min(i,r.n-1-i)}}}rq.d=Math.sqrt(rq.d);return rq};
+/* is this spot dry land, away from falls and rivers? */
+G.free=(x,z)=>{if(G.riverAt(x,z).d<9)return false;for(const f of G.falls){const dx=x-f.x,dz=z-f.z,a=dx*Math.sin(f.h)-dz*Math.cos(f.h),u=(dx*Math.cos(f.h)+dz*Math.sin(f.h))*f.side;if(Math.abs(a)<6.5&&u>-40&&u<20)return false}return true};
+/* how broken the road is: washed out at every ford, and a few rough patches between */
+const rough=[['Tonglu fork',14],['Way back up',40],['Cloud descent',50],['Hairpin 3',4],['Prayer flag pass',60]].map(([n,o])=>G.sec(n).s0+o);
+G.broken=s=>{let b=0;for(const f of G.falls)b=Math.max(b,sst(15,6,Math.abs(s-f.s)));for(const r of rough)b=Math.max(b,.85*sst(11,5,Math.abs(s-r)));return b};
+G.inFord=s=>{for(const f of G.falls)if(Math.abs(s-f.s)<4)return f;return null};
+const water=(h,x,z,D)=>{for(const f of G.falls){const dx=x-f.x,dz=z-f.z;if(dx*dx+dz*dz>8100)continue;const a=dx*Math.sin(f.h)-dz*Math.cos(f.h),u=(dx*Math.cos(f.h)+dz*Math.sin(f.h))*f.side,A=Math.abs(a);
+  if(u>4&&A<32&&u<82){const w=sst(32,13,A)*sst(82,48,u)*sst(5,7,u),top=f.H*(1-.28*sst(4,24,A)),t=f.y-.35+top*sst(10.4,12.8,u)+Math.max(0,u-13)*.32+noise(x*.09,z*.09)*1.1*sst(9,12,u);h=mix(h,Math.max(t,u>13?h*.35+t*.65:t),w);h-=1.7*Math.exp(-((a/2.7)**2))*sst(12,13.5,u)*sst(60,30,u)}
+  else if(u<-5&&u>-40&&A<9)h-=1.5*Math.exp(-((a/3.2)**2))*sst(-5.5,-9,u)}
+ const r=G.riverAt(x,z);if(r.d<44&&D>5.4){const e=sst(0,5,r.t),bed=r.y-2.5+Math.max(0,r.d-5.6)*1.5+noise(x*.12,z*.12)*.4;h=mix(h,Math.min(h,bed),e);if(r.d<20)h=mix(h,Math.max(h,r.y-2.6+sst(6,9.5,r.d)*3.6),e*sst(20,13,r.d))}
+ return h};
 const prof=(a,b,e)=>{ /* height against distance from the road edge */
  if(e<=0)return 0;
  const m=e<1.6?0:e-1.6;
@@ -82,6 +108,7 @@ G.H=(x,z,far)=>{
  if(D>6){const c=7.5,qx=x/c+noise(x*.03,z*.03)*.6,qz=z/c+noise(z*.03,x*.03)*.6,i=Math.floor(qx),j=Math.floor(qz),fx=sst(.7,1,qx-i),fz=sst(.7,1,qz-j),R=(a,b)=>noise(a*3.17,b*2.71);
   h+=sst(6,12,D)*sst(.5,1.1,steep)*4.6*mix(mix(R(i,j),R(i+1,j),fx),mix(R(i,j+1),R(i+1,j+1),fx),fz)}
  if(D>5.5)h=terr(h,x,z,sst(5.5,11,D)*sst(.35,.9,steep)*.92);
+ if(D>5)h=water(h,x,z,D);
  G.H.D=D;G.H.steep=steep;G.H.s=n.s;G.H.u=n.u;
  return mix(mix(ny,hy,sst(3.6,5.4,D))-.4,h,sst(4.7,7.8,D))};
 
@@ -113,7 +140,7 @@ G.buildTerrain=async(scene,tick)=>{
  scene.add(mesh(V.flatMap(v=>[v[0],v[1],v[2]]),gridN(V,nx+1,nz+1).flat(),V.flatMap(()=>[99,.5]),ix,G.ground));G.farV=V}
  /* road ribbon: aT.x carries the distance from the centre line, so the shader can paint tracks and verges */
  {const U=[-5.8,-4.6,-3.55,-2.2,-1.1,0,1.1,2.2,3.55,4.6,5.8],Y=[-.8,-.16,-.02,.0,-.05,.05,-.05,.0,-.02,-.16,-.8],K=U.length,V=[],TT=[];
- for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);U.forEach((u,k)=>{const vx=P.x[i]+cx*u,vz=P.z[i]+sx*u;V.push([vx,P.y[i]+Y[k]+(k&&k<K-1?noise(i*.4,k*3)*.025:0),vz]);TT.push(Math.min(Math.abs(u),G.nearest(vx,vz).d),0)})}
+ for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);const bk=G.broken(i*DS);U.forEach((u,k)=>{const vx=P.x[i]+cx*u,vz=P.z[i]+sx*u;V.push([vx,P.y[i]+Y[k]+(k&&k<K-1?noise(i*.4,k*3)*.025+bk*(noise(i*.9,k*2.3)*.075-.03):0),vz]);TT.push(Math.min(Math.abs(u),G.nearest(vx,vz).d),bk)})}
  const NN=[];{const M=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],B=V[b],C=V[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){M[k][0]+=x;M[k][1]+=y;M[k][2]+=z}};for(let i=0;i<N-1;i++)if(rid[i]===rid[i+1])for(let k=0;k<K-1;k++){const a=i*K+k;f(a,a+1,a+K);f(a+1,a+K+1,a+K)}for(const m of M){const l=Math.hypot(...m)||1;NN.push(m[0]/l,m[1]/l,m[2]/l)}}
  for(const r of ROADS)for(let q0=r.i0;q0<r.i1;q0+=60){const e=Math.min(q0+60,r.i1),ix=[],cv=[];for(let i=0;i<e-q0;i++)for(let k=0;k<K-1;k++){const a=i*K+k,t=[a,a+1,a+K,a+1,a+K+1,a+K];ix.push(...t);for(const o of t)cv.push(...V[q0*K+o])}
   const m=mesh(V.slice(q0*K,(e+1)*K).flat(),NN.slice(q0*K*3,(e+1)*K*3),TT.slice(q0*K*2,(e+1)*K*2),ix,G.ground);m.receiveShadow=true;scene.add(m);G.col.push(new Float32Array(cv))}}

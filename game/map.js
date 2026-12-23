@@ -9,12 +9,13 @@ const me=(g,x,y,a,s)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.mov
 G.miniMap=(c,b)=>{const[g,w]=prep(c),m=w/2,k=w/330;g.save();g.beginPath();g.arc(m,m,m,0,7);g.clip();g.fillStyle='#7ccf5a';g.fillRect(0,0,w,w);const ca=Math.cos(-b.yaw),sa=Math.sin(-b.yaw),f=(x,z)=>{const X=(x-b.p.x)*k,Y=(z-b.p.z)*k;return[m+X*ca-Y*sa,m*1.3+X*sa+Y*ca]};
  const rt=G.route();for(const p of[0,1])for(const r of G.roads){const on=rt.includes(r);line(g,r,f);g.lineWidth=p?(on?6:4):(on?10:7);g.strokeStyle=p?(on?(r.dir?COL(r):'#ffd23e'):'#e9e2cf'):'#2f2a4a88';g.stroke()}
  g.restore();me(g,m,m*1.3,0,8)};
-G.fullMap=(c,b)=>{const[g,w,h]=prep(c),pad=34,k=Math.min((w-pad*2-40)/(bx1-bx0),(h-pad*2)/(bz1-bz0)),ox=w/2-(bx0+bx1)/2*k,oz=h/2-(bz0+bz1)/2*k,f=(x,z)=>[x*k+ox,z*k+oz];
- /* stretch sideways a little so the branches read clearly */ const kx=Math.min((w-130)/(bx1-bx0),k*2.1),F=(x,z)=>[(x-(bx0+bx1)/2)*kx+w/2,z*k+oz];
+/* the full map lies on its side: start on the left, Tumling on the right */
+G.fullMap=(c,b)=>{const[g,w,h]=prep(c),k=(w-110)/(bz1-bz0),kx=Math.min((h-128)/(bx1-bx0),k*2.3),F=(x,z)=>[48+(bz1-z)*k,h/2+(x-(bx0+bx1)/2)*kx];
+ /* rivers and waterfalls */ g.lineWidth=6;g.strokeStyle='#4fc3e8';for(const r of G.rivers){g.beginPath();r.p.forEach((v,i)=>i%3||g.lineTo(...F(v[0],v[2])));g.stroke()}
  const rt=G.route();for(const r of G.roads){const on=rt.includes(r);line(g,r,F);g.lineWidth=on?13:9;g.strokeStyle='#2f2a4a';g.stroke();g.lineWidth=on?8:5;g.strokeStyle=on?(r.dir?COL(r):'#ffd23e'):'#d9cfb4';g.stroke()}
  g.textBaseline='middle';const t=(s,x,y,a,big)=>{g.font=`${big?800:600} ${big?17:14}px 'Baloo 2',system-ui,sans-serif`;g.textAlign=a;g.lineWidth=5;g.strokeStyle='#fdf2dc';g.strokeText(s,x,y);g.fillStyle='#2f2a4a';g.fillText(s,x,y)};
  const dot=(x,y,c)=>{g.beginPath();g.arc(x,y,7,0,7);g.fillStyle=c;g.strokeStyle='#2f2a4a';g.lineWidth=3;g.fill();g.stroke()};
- const S=F(P.x[0],P.z[0]),e=G.road('C').i1,E=F(P.x[e],P.z[e]);dot(...S,'#fff');dot(...E,'#e2412f');t('Tonglu',S[0]+15,S[1],'left',1);t('Tumling',E[0]+15,E[1],'left',1);
+ const S=F(P.x[0],P.z[0]),e=G.road('C').i1,E=F(P.x[e],P.z[e]);dot(...S,'#fff');dot(...E,'#e2412f');for(const f of G.falls){const[x,y]=F(f.x,f.z);g.beginPath();g.moveTo(x,y-9);g.quadraticCurveTo(x+8,y+3,x,y+6);g.quadraticCurveTo(x-8,y+3,x,y-9);g.fillStyle='#2aa3dc';g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.fill()}t('Tonglu',S[0],S[1]+22,'center',1);t('Tumling',E[0]-4,E[1]+22,'center',1);
  const hit=[];for(const r of G.roads)if(r.dir){let q=r.i0;for(let i=r.i0;i<r.i1;i++)if(Math.abs(P.x[i])>Math.abs(P.x[q]))q=i;const p=F(P.x[q],P.z[q]),sd=Math.sign(P.x[q]);hit.push({r,x:p[0],y:p[1],sd})}
- me(g,...F(b.p.x,b.p.z),b.yaw,9);return hit};
+ me(g,...F(b.p.x,b.p.z),b.yaw+Math.PI/2,9);return hit};
 }
