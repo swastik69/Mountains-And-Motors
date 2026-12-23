@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Ghat Rider</title>
-<meta name="claude:search" content="Ghat Rider is a calm low-poly 3D motorcycle game set on a Himalayan hill road near Darjeeling. Ride down steep drops, climbs, hairpins and small jumps past prayer flags, villages and Kanchenjunga, in Easy or Rider mode. A stylised downhill trail game for phone and desktop.">
+<meta name="claude:search" content="Ghat Rider is a calm, rounded cartoon 3D motorcycle game set on a Himalayan hill road near Darjeeling. Ride down steep drops, climbs, hairpins and small jumps past prayer flags, villages and Kanchenjunga, in Easy or Rider mode. A colourful toy-like downhill trail game for phone and desktop.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -40,6 +40,9 @@ dl{display:flex;margin:0 0 14px}dl div{flex:1}dt{font-size:14px}dd{margin:0;font
 @media(min-aspect-ratio:1/1){#menu{justify-content:space-between}.card{max-width:400px}#modeNote{min-height:0}h1{font-size:clamp(44px,13vh,96px)}h1 br{display:none}#hint{bottom:calc(40px + var(--sb))}}
 @media(max-height:460px){.sub{display:none}.card{padding:12px}.seg{margin-bottom:6px}#modeNote{display:none}.go{min-height:48px}#toast{top:56px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* chunky toy buttons */
+.go,.ctl button,.seg button,#pauseB,.gears button{box-shadow:inset 0 -5px 0 #2f2a4a2e,inset 0 3px 0 #ffffff66,0 3px 0 #2f2a4a40}.go{box-shadow:inset 0 -6px 0 #a92c22,inset 0 3px 0 #ff9a8a,0 4px 0 #2f2a4a40;text-shadow:0 2px 0 #a92c22}.seg button[aria-pressed=true]{background:#2b8fe8;color:#fff;text-shadow:0 1px 0 #1b5f9f}#gas{background:#ffb81f}.ctl button{background:#fff3da}
+#spd,#toast b,.top span{-webkit-text-stroke:5px #2f2a4a;paint-order:stroke fill}
 </style></head><body data-s="load">
 <canvas id="gl"></canvas>
 <div id="hud"><div id="pad"></div>

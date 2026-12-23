@@ -84,58 +84,44 @@ G.H=(x,z,far)=>{
  h/=w;steep/=w;
  const out=sst(5,22,D);
  h+=out*(noise(x*.021,z*.021)*3.2+noise(x*.06+9,z*.06)*1.1)+sst(40,160,D)*noise(x*.006,z*.006)*26;
+ /* buttresses: chunky blocks pushed out of steep walls */
+ if(D>6){const c=7.5,qx=x/c+noise(x*.03,z*.03)*.6,qz=z/c+noise(z*.03,x*.03)*.6,i=Math.floor(qx),j=Math.floor(qz),fx=sst(.7,1,qx-i),fz=sst(.7,1,qz-j),R=(a,b)=>noise(a*3.17,b*2.71);
+  h+=sst(6,12,D)*sst(.5,1.1,steep)*4.6*mix(mix(R(i,j),R(i+1,j),fx),mix(R(i,j+1),R(i+1,j+1),fx),fz)}
  if(D>5.5)h=terr(h,x,z,sst(5.5,11,D)*sst(.35,.9,steep)*.92);
  G.H.D=D;G.H.steep=steep;G.H.s=n.s;G.H.u=n.u;
  return mix(ny-.4,h,sst(4.1,7.2,D))};
 
-/* ---------- meshes ---------- */
-const C=h=>new THREE.Color(h);
-const PAL=G.PAL={rock:[C('#a596b8'),C('#9587ad'),C('#b5a5c2')],rockLow:C('#7f73a0'),grass:[C('#7fae4b'),C('#93bb52'),C('#6d9f48')],dry:C('#c9b45a'),moss:C('#5f9a4e'),
- forest:C('#4f8a4a'),dirt:[C('#d2a274'),C('#cb9b6d'),C('#d8aa7c')],track:C('#e6c497'),edge:C('#a87a52')};
-const tmp=new THREE.Color();
-const faceCol=(out,nx,ny,nz,x,y,z,D,steep)=>{
- const v=noise(x*.05,z*.05),j=rnd();
- if(ny<.74){tmp.copy(PAL.rock[j<.45?0:j<.75?1:2]);tmp.lerp(PAL.rockLow,clamp(.35-ny*.35+v*.12,0,.5));if(nx<-.2)tmp.lerp(C2,.10)}
- else{tmp.copy(PAL.grass[j<.4?0:j<.75?1:2]);if(v>.25)tmp.lerp(PAL.dry,clamp((v-.25)*1.3,0,.6));if(steep>.7)tmp.lerp(PAL.moss,.45);
-  if(D<8)tmp.lerp(PAL.edge,(1-sst(5,8,D))*.75)}
- out.push(tmp.r,tmp.g,tmp.b)};
-const C2=C('#d9a9a8');
-const geo=(p,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g};
-G.geo=geo;
-const pushTri=(p,c,a,b,d,D,steep)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
- let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
- p.push(...a,...b,...d);const k=c.length;faceCol(c,nx/l,ny/l,nz/l,(a[0]+b[0]+d[0])/3,a[1],(a[2]+b[2]+d[2])/3,D,steep);c.push(c[k],c[k+1],c[k+2],c[k],c[k+1],c[k+2])};
-
-G.mat=new THREE.MeshLambertMaterial({vertexColors:true});
+/* ---------- meshes: smooth surfaces, painted per pixel by G.ground (see scenery.js) ---------- */
+const mesh=(p,nr,t,ix,mat)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));if(t)g.setAttribute('aT',new THREE.Float32BufferAttribute(t,2));g.setIndex(ix);return new THREE.Mesh(g,mat)};
+/* smooth normals of a grid of points */
+const gridN=(V,w,h)=>{const N=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],B=V[b],C=V[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){N[k][0]+=x;N[k][1]+=y;N[k][2]+=z}};
+ for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i,b=a+1,c=a+w,d=c+1;f(a,c,b);f(b,c,d)}
+ return N.map(n=>{const l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]})};
+G.gridN=gridN;G.gridMesh=mesh;
 G.buildTerrain=async(scene,tick)=>{
- const T=60,CE=2.5,n=T/CE,tiles=new Set();
+ const T=60,CE=2.5,n=T/CE,W=n+3,tiles=new Set();
  for(let i=0;i<N;i+=4)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)tiles.add(Math.floor((P.x[i]+a*62)/T)+','+Math.floor((P.z[i]+b*62)/T));
  G.col=[];let q=0;const pr=Math.imul;
  const jit=(i,j)=>{let h=pr(i,374761393)+pr(j,668265263);h=pr(h^(h>>>13),1274126177);return[((h&1023)/1023-.5),(((h>>>10)&1023)/1023-.5)]};
- for(const key of tiles){const[a,b]=key.split(',').map(Number),V=[],p=[],c=[],cp=[],ci=[];
-  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const gi=a*n+i,gj=b*n+j;let x=gi*CE,z=gj*CE;const J=jit(gi,gj),m=sst(6,11,G.nearest(x,z).d)*1.7;x+=J[0]*m;z+=J[1]*m;const y=G.H(x,z);V.push([x,y,z,G.H.D,G.H.steep])}
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const A=V[j*(n+1)+i],B=V[j*(n+1)+i+1],E=V[(j+1)*(n+1)+i],F=V[(j+1)*(n+1)+i+1],D=(A[3]+F[3])/2;if(D>74)continue;
-   const a3=A.slice(0,3),b3=B.slice(0,3),e3=E.slice(0,3),f3=F.slice(0,3);
-   if((i+j)&1){pushTri(p,c,a3,e3,b3,D,A[4]);pushTri(p,c,b3,e3,f3,D,A[4])}else{pushTri(p,c,a3,e3,f3,D,A[4]);pushTri(p,c,a3,f3,b3,D,A[4])}
-   if(D<34)cp.push(p.length)}
-  if(!p.length)continue;
-  const g=geo(p,c),m=new THREE.Mesh(g,G.mat);m.receiveShadow=true;m.castShadow=true;scene.add(m);
-  if(cp.length){const v=new Float32Array(cp.length*18);cp.forEach((e,k)=>{for(let t=0;t<18;t++)v[k*18+t]=p[e-18+t]});G.col.push(v)}
+ for(const key of tiles){const[a,b]=key.split(',').map(Number),V=[];
+  for(let j=-1;j<=n+1;j++)for(let i=-1;i<=n+1;i++){const gi=a*n+i,gj=b*n+j;let x=gi*CE,z=gj*CE;const J=jit(gi,gj),m=sst(6,11,G.nearest(x,z).d)*1.3;x+=J[0]*m;z+=J[1]*m;const y=G.H(x,z);V.push([x,y,z,G.H.D,G.H.steep])}
+  const NN=gridN(V,W,W),ix=[],cv=[];
+  for(let j=1;j<=n;j++)for(let i=1;i<=n;i++){const A=j*W+i,B=A+1,E=A+W,F=E+1,D=(V[A][3]+V[F][3])/2;if(D>74)continue;const t=[A,E,B,B,E,F];ix.push(...t);if(D<34)for(const k of t)cv.push(V[k][0],V[k][1],V[k][2])}
+  if(!ix.length)continue;
+  const m=mesh(V.flatMap(v=>[v[0],v[1],v[2]]),NN.flat(),V.flatMap(v=>[v[3],v[4]]),ix,G.ground);m.receiveShadow=m.castShadow=true;scene.add(m);
+  if(cv.length)G.col.push(new Float32Array(cv));
   if(++q%8===0){tick(q/tiles.size);await new Promise(r=>setTimeout(r))}}
- /* coarse land beyond the corridor */
  {let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<N;i++){x0=Math.min(x0,P.x[i]);x1=Math.max(x1,P.x[i]);z0=Math.min(z0,P.z[i]);z1=Math.max(z1,P.z[i])}
  G.cx=(x0+x1)/2;G.cz=(z0+z1)/2;G.minY=Math.min(...P.y);
- x0-=520;z0-=520;x1+=520;z1+=520;const CC=17,nx=Math.ceil((x1-x0)/CC),nz=Math.ceil((z1-z0)/CC),V=[],p=[],c=[];
- for(let j=0;j<=nz;j++){for(let i=0;i<=nx;i++){const x=x0+i*CC+(rnd()-.5)*9,z=z0+j*CC+(rnd()-.5)*9,y=G.H(x,z,1)-3.2;V.push([x,y,z,G.H.D])}}
- for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const A=V[j*(nx+1)+i],B=V[j*(nx+1)+i+1],E=V[(j+1)*(nx+1)+i],F=V[(j+1)*(nx+1)+i+1];if(Math.min(A[3],B[3],E[3],F[3])<46)continue;
-  const s=v=>v.slice(0,3);pushTri(p,c,s(A),s(E),s(B),99,.5);pushTri(p,c,s(B),s(E),s(F),99,.5)}
- const m=new THREE.Mesh(geo(p,c),G.mat);scene.add(m);G.farV=V}
- /* road ribbon: crowned dirt with two worn wheel tracks */
- {const U=[-5.2,-3.05,-1.75,-.85,0,.85,1.75,3.05,5.2],Y=[-.75,-.05,.02,-.03,.05,-.03,.02,-.05,-.75],R=[];
- for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);R.push(U.map((u,k)=>{const e=(k===1||k===7)?noise(i*.13,k*7)*.55:0,uu=u+Math.sign(u)*e;return[P.x[i]+cx*uu,P.y[i]+Y[k]+(k&&k<8?noise(i*.4,k*3)*.02:0),P.z[i]+sx*uu]}))}
- const big=[];
- for(let q0=0;q0<N-1;q0+=60){const p=[],c=[];for(let i=q0;i<Math.min(q0+60,N-1);i++)for(let k=0;k<8;k++){const A=R[i][k],B=R[i][k+1],E=R[i+1][k],F=R[i+1][k+1];
-  p.push(...A,...B,...E,...B,...F,...E);for(let t=0;t<2;t++){const j=rnd();tmp.copy(PAL.dirt[j<.5?0:j<.8?1:2]);if(k===2||k===5)tmp.lerp(PAL.track,.6);if(k===0||k===7)tmp.copy(PAL.edge);if((k===3||k===4)&&noise(i*.09,3)+(rnd()-.5)*.9>.15)tmp.lerp(PAL.grass[1],.3);for(let o=0;o<3;o++)c.push(tmp.r,tmp.g,tmp.b)}}
-  const m=new THREE.Mesh(geo(p,c),G.mat);m.receiveShadow=true;scene.add(m);G.col.push(new Float32Array(p))}}
+ x0-=520;z0-=520;x1+=520;z1+=520;const CC=17,nx=Math.ceil((x1-x0)/CC),nz=Math.ceil((z1-z0)/CC),V=[],ix=[];
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*CC+(rnd()-.5)*8,z=z0+j*CC+(rnd()-.5)*8,y=G.H(x,z,1)-3.2;V.push([x,y,z,G.H.D])}
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const A=j*(nx+1)+i,B=A+1,E=A+nx+1,F=E+1;if(Math.min(V[A][3],V[B][3],V[E][3],V[F][3])<46)continue;ix.push(A,E,B,B,E,F)}
+ scene.add(mesh(V.flatMap(v=>[v[0],v[1],v[2]]),gridN(V,nx+1,nz+1).flat(),V.flatMap(()=>[99,.5]),ix,G.ground));G.farV=V}
+ /* road ribbon: aT.x carries the distance from the centre line, so the shader can paint tracks and verges */
+ {const U=[-5.2,-4.1,-3.05,-1.9,-.95,0,.95,1.9,3.05,4.1,5.2],Y=[-.8,-.16,-.02,.0,-.05,.05,-.05,.0,-.02,-.16,-.8],K=U.length,V=[],TT=[];
+ for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);U.forEach((u,k)=>{V.push([P.x[i]+cx*u,P.y[i]+Y[k]+(k&&k<K-1?noise(i*.4,k*3)*.025:0),P.z[i]+sx*u]);TT.push(Math.abs(u),0)})}
+ const NN=[];{const M=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],B=V[b],C=V[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){M[k][0]+=x;M[k][1]+=y;M[k][2]+=z}};for(let i=0;i<N-1;i++)for(let k=0;k<K-1;k++){const a=i*K+k;f(a,a+1,a+K);f(a+1,a+K+1,a+K)}for(const m of M){const l=Math.hypot(...m)||1;NN.push(m[0]/l,m[1]/l,m[2]/l)}}
+ for(let q0=0;q0<N-1;q0+=60){const e=Math.min(q0+60,N-1),ix=[],cv=[];for(let i=0;i<e-q0;i++)for(let k=0;k<K-1;k++){const a=i*K+k,t=[a,a+1,a+K,a+1,a+K+1,a+K];ix.push(...t);for(const o of t)cv.push(...V[q0*K+o])}
+  const m=mesh(V.slice(q0*K,(e+1)*K).flat(),NN.slice(q0*K*3,(e+1)*K*3),TT.slice(q0*K*2,(e+1)*K*2),ix,G.ground);m.receiveShadow=true;scene.add(m);G.col.push(new Float32Array(cv))}}
 };
 }

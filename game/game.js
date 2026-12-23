@@ -8,12 +8,16 @@ const cv=$('#gl');let R;
 try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){throw new Error('This browser could not start 3D graphics (WebGL).')}
 R.toneMapping=THREE.NeutralToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(58,1,.3,9000);
+/* soft studio-like reflections for paint and metal */
+{const e=new THREE.Scene(),pm=new THREE.PMREMGenerator(R),g=new THREE.SphereGeometry(50,24,16),c=[],p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/50,k=new THREE.Color(y>0?'#fff3dc':'#c99a72').lerp(new THREE.Color(y>0?'#66b4ff':'#8a6b62'),Math.min(1,Math.abs(y)*1.6));c.push(k.r,k.g,k.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));e.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+ for(const[x,y,z,s]of[[-24,30,-14,9],[26,24,16,6]]){const b=new THREE.Mesh(new THREE.SphereGeometry(s,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(5,4.7,4.2)}));b.position.set(x,y,z);e.add(b)}
+ scene.environment=pm.fromScene(e,.02).texture;scene.environmentIntensity=.55}
 load(.05);await new Promise(r=>setTimeout(r,30));
 G.buildSky0=0;await G.buildTerrain(scene,t=>load(.05+t*.55));load(.65);await new Promise(r=>setTimeout(r));
 G.buildSky(scene);G.buildScenery(scene,opt.lite);load(.8);await new Promise(r=>setTimeout(r));
 const B=G.buildBike(scene);const b=await G.initPhysics();load(1);b.place(16);
-const sun=G.sun;sun.castShadow=true;{const c=sun.shadow.camera;c.left=c.bottom=-44;c.right=c.top=44;c.near=10;c.far=320}sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;
-let q=0;const quality=()=>{const lv=opt.lite?2:q;R.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.5,1.15,1][lv]));const sz=lv<2?2048:1024;if(sun.shadow.mapSize.x!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}size()};
+const sun=G.sun;sun.castShadow=true;{const c=sun.shadow.camera;c.left=c.bottom=-44;c.right=c.top=44;c.near=10;c.far=320}sun.shadow.bias=-.0006;sun.shadow.normalBias=.07;sun.shadow.radius=3.2;
+let q=0;const quality=()=>{const lv=opt.lite?2:q;R.setPixelRatio(Math.min(devicePixelRatio||1,[2,1.5,1.15,1][lv]));sun.castShadow=lv<3;const sz=lv<2?2048:1024;if(sun.shadow.mapSize.x!==sz){sun.shadow.mapSize.set(sz,sz);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}size()};
 const size=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;G.portrait=h>w;cam.updateProjectionMatrix()};
 addEventListener('resize',size);quality();
 const mood=k=>{opt.mood=k;store.set('mood',k);G.setMood(k,R);document.querySelectorAll('#moods button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===k))};
@@ -64,7 +68,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 /* ---------- camera ---------- */
 let camInit=1;const cp=new V3(),ct=new V3(),want=new V3(),look=new V3();let cy=0,cpit=0,fov=58,shake=0;
 const camera=(dt)=>{const p=b.p,k=r=>camInit?1:1-Math.exp(-r*dt);
- if(state==='menu'){const a=b.yaw+Math.PI+2.55+Math.sin(t*.13)*.3,d=G.portrait?6.6:5.6;want.set(p.x+Math.sin(a)*d,b.vis+(G.portrait?1.0:1.25),p.z-Math.cos(a)*d);look.set(p.x,b.vis+(G.portrait?.2:1.0),p.z);if(!G.portrait){look.x+=Math.cos(b.yaw+.4)*1.5;look.z+=Math.sin(b.yaw+.4)*1.5}cp.copy(want);ct.copy(look);fov=G.portrait?52:40}
+ if(state==='menu'){const a=b.yaw+Math.PI+2.55+Math.sin(t*.13)*.3,d=G.portrait?6.6:5.6;want.set(p.x+Math.sin(a)*d,b.vis+(G.portrait?1.0:1.25),p.z-Math.cos(a)*d);look.set(p.x,b.vis+(G.portrait?.5:1.0),p.z);if(!G.portrait){look.x+=Math.cos(b.yaw+.4)*1.5;look.z+=Math.sin(b.yaw+.4)*1.5}cp.copy(want);ct.copy(look);fov=G.portrait?52:40}
  else{let dy=b.yaw-cy;dy=Math.atan2(Math.sin(dy),Math.cos(dy));cy+=dy*k(3.6);cpit+=(clamp(b.pitch,-.42,.34)-cpit)*k(2.6);
   const D=G.portrait?5.5:5.2,H=G.portrait?2.45:2.1,fx=Math.sin(cy),fz=-Math.cos(cy);
   want.set(p.x-fx*D,b.vis+H-Math.sin(cpit)*D*.82,p.z-fz*D);const gh=G.H(want.x,want.z)+1.25;if(want.y<gh)want.y=gh;
