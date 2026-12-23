@@ -15,7 +15,7 @@ G.initPhysics=async(tick)=>{
  const ground=(x,y,z,m)=>{if(W){ray.origin={x,y,z};const h=W.castRay(ray,m,true,undefined,(0xffff<<16)|1);return h?y-h.timeOfImpact:null}
   const n=G.nearest(x,z),g=n.d<4.2?n.y:G.H(x,z);return y-g<m?g:null};
  const B=G.b={p,v,yaw:0,pitch:0,lean:0,steer:0,speed:0,airT:0,dip:0,dipV:0,gear:1,rpm:0,road:G.roads[0],s:0,u:0,lane:-1.5,ground:true,landed:0,best:0,jumps:0,throttle:0,slope:0,lost:0,cmd:0,hold:false,rate:0,vf:0};
- B.place=(road,s)=>{const q=G.at(s);p.x=q.x-Math.cos(q.h)*1.5;p.y=q.y+REST;p.z=q.z-Math.sin(q.h)*1.5;v.x=v.y=v.z=0;Object.assign(B,{yaw:q.h,lane:-1.5,road,s,u:-1.5,pitch:0,lean:0,steer:0,airT:0,gear:1,ground:true,lost:0,cmd:0,vis:q.y,hold:false,done:false});if(W){body.setTranslation(p,true);body.setLinvel(v,true)}};
+ B.place=(road,s)=>{const q=G.at(s);p.x=q.x-Math.cos(q.h)*1.5;p.y=q.y+REST;p.z=q.z-Math.sin(q.h)*1.5;v.x=v.y=v.z=0;Object.assign(B,{yaw:q.h,lane:B.home??-1.5,road,s,u:-1.5,pitch:0,lean:0,steer:0,airT:0,gear:1,ground:true,lost:0,cmd:0,vis:q.y,hold:false,done:false});if(W){body.setTranslation(p,true);body.setLinvel(v,true)}};
  const wrap=e=>Math.atan2(Math.sin(e),Math.cos(e));
  /* c: {steer -1..1, gas, brake, auto (camera is in the sky), stop, block (vehicle ahead)} */
  B.step=(c)=>{
@@ -43,7 +43,7 @@ G.initPhysics=async(tick)=>{
   }else B.airT+=dt;
   B.rpm+=(clamp(vf/TOPS[B.gear-1],0,1.05)-B.rpm)*.15;
   /* steering: tilt moves you across the road; a gentle guide follows the bends */
-  const tilt=c.auto?0:c.block!==undefined&&c.steer>0?0:c.steer;if(c.auto)B.lane=mix(B.lane,-1.5,.02);else if(c.block!==undefined)B.lane=mix(B.lane,-2.1,.06);else if(Math.abs(tilt)>.07)B.lane=clamp(B.u+tilt*.35,-2.6,2.6);
+  const tilt=c.auto?0:c.block!==undefined&&c.steer>0?0:c.steer;if(c.auto)B.lane=mix(B.lane,B.home??-1.5,.02);else if(c.block!==undefined)B.lane=mix(B.lane,-2.1,.06);else if(Math.abs(tilt)>.07)B.lane=clamp(B.u+tilt*.35,-2.6,2.6);
   const q=G.ahead(B.road,B.s,4.8+Math.max(0,vf)*.6),e=wrap(Math.atan2(q.x+Math.cos(q.h)*B.lane-p.x,-(q.z+Math.sin(q.h)*B.lane-p.z))-B.yaw);
   const us=tilt*(tilt*B.u>0?1-sst(1.6,3.0,Math.abs(B.u)):1);
   const st=clamp(us*.62+clamp(e*2,-1,1)*(1-.6*Math.abs(us))+(Math.abs(B.u)>3.1?-Math.sign(B.u)*(Math.abs(B.u)-3.1)*.7:0),-1,1);

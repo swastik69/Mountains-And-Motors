@@ -8,6 +8,7 @@ const me=(g,x,y,a,s)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.mov
 /* round heading-up map */
 G.miniMap=(c,b)=>{const[g,w]=prep(c),m=w/2,k=w/330;g.save();g.beginPath();g.arc(m,m,m,0,7);g.clip();g.fillStyle='#7ccf5a';g.fillRect(0,0,w,w);const ca=Math.cos(-b.yaw),sa=Math.sin(-b.yaw),f=(x,z)=>{const X=(x-b.p.x)*k,Y=(z-b.p.z)*k;return[m+X*ca-Y*sa,m*1.3+X*sa+Y*ca]};
  const rt=G.route();for(const p of[0,1])for(const r of G.roads){const on=rt.includes(r);line(g,r,f);g.lineWidth=p?(on?6:4):(on?10:7);g.strokeStyle=p?(on?(r.dir?COL(r):'#ffd23e'):'#e9e2cf'):'#2f2a4a88';g.stroke()}
+ for(const q of G.pals||[]){let[x,y]=f(q.x,q.z);const dx=x-m,dy=y-m,d=Math.hypot(dx,dy),e=m-9;if(d>e){x=m+dx/d*e;y=m+dy/d*e}g.beginPath();g.arc(x,y,d>e?4.5:6.5,0,7);g.fillStyle=q.c;g.strokeStyle='#2f2a4a';g.lineWidth=2.5;g.stroke();g.fill()}
  g.restore();me(g,m,m*1.3,0,8)};
 /* the full map lies on its side: start on the left, Tumling on the right */
 G.fullMap=(c,b)=>{const[g,w,h]=prep(c),k=(w-110)/(bz1-bz0),kx=Math.min((h-128)/(bx1-bx0),k*2.3),F=(x,z)=>[48+(bz1-z)*k,h/2+(x-(bx0+bx1)/2)*kx];
@@ -21,5 +22,6 @@ G.fullMap=(c,b)=>{const[g,w,h]=prep(c),k=(w-110)/(bz1-bz0),kx=Math.min((h-128)/(
  {const L=G.rail,i=(L.A0+L.ac)>>1,q=F(L.x[i],L.z[i]);g.beginPath();g.arc(q[0]-4,q[1]-24,7,0,7);g.fillStyle='#2f2a4a';g.strokeStyle='#fff';g.lineWidth=2;g.fill();g.stroke()}
  for(const o of G.spots){const q=G.at(o.kind==='chai'?o.at:o.s),n=o.kind==='chai'?-13:13,[x,y]=F(q.x-Math.sin(q.h)*0,q.z),Y=y+n*(rt.includes(o.road)?1:.8);g.beginPath();g.arc(x,Y,o.kind==='chai'?6:7,0,7);const got=G.has&&G.has(o.id);g.fillStyle=o.kind==='chai'?'#b5652b':got?'#ffd23e':'#fff';g.strokeStyle='#2f2a4a';g.lineWidth=2;g.fill();g.stroke();if(o.kind==='photo'){g.beginPath();g.arc(x,Y,2.6,0,7);g.fillStyle='#2b8fe8';g.fill()}else{g.fillStyle='#fff3da';g.fillRect(x-2.5,Y-2.5,5,5)}}
  {let y=h-71;for(const[c,l]of[['#b5652b','Chai stop'],['#fff','Viewpoint'],['#2aa3dc','Waterfall'],['#2f2a4a','Toy train']]){g.beginPath();g.arc(20,y,6,0,7);g.fillStyle=c;g.strokeStyle='#2f2a4a';g.lineWidth=2;g.fill();g.stroke();t(l,33,y+1,'left');y+=19}}
+ for(const q of G.pals||[]){const[x,y]=F(q.x,q.z);dot(x,y,q.c);t(q.n,x,y-17,'center')}
  me(g,...F(b.p.x,b.p.z),b.yaw+Math.PI/2,9);return hit};
 }

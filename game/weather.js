@@ -28,11 +28,11 @@ G.buildWeather=scene=>{
  const span=(a,b)=>a+R()*(b-a);
  Object.assign(X,{reset(){phase=G.mood==='rain'?'rain':'dry';left=G.mood==='rain'?span(60,75):span(22,30);first=true;ev=null;X.r=X.wet=phase==='rain'?1:0;X.bow=0;bt=99;lastR=2},
   start(){phase='rain';left=span(38,48);ev='rain'},stop(){if(phase==='rain')left=0},
-  event(){evT=0;const e=ev;ev=null;return e},peek:()=>ev,get phase(){return phase},
-  name:()=>X.bow>.4?'Rainbow':X.r>.4&&G.dawn.t<0?'Rain':null});
+  event(){evT=0;const e=ev;ev=null;return e},peek:()=>ev,
+  name:()=>X.bow>.4?'Rainbow':X.r>.4&&G.dawn.t<0?'Rain':null});Object.defineProperty(X,'phase',{get:()=>phase});
  /* dt: seconds, st: 'ride' | 'menu' | other, e: how far a chai or photo stop is in */
  X.step=(dt,st,b,cam,tier,e,rend)=>{T+=dt;if(ev){if((evT+=dt)>14){ev=null;evT=0}}else evT=0;const rm=G.mood==='rain',dawn=G.dawn.on;
-  if(st==='ride'){left-=dt;const near=b.road.id==='U2'&&b.s<G.sec('Kanchenjunga View').s0+20;
+  if(st==='ride'){if(X.lead!==undefined){/* riding with friends: the first rider in the room has the weather */if(X.lead&&phase!=='rain'&&!dawn){X.start();left=1e9}else if(!X.lead&&phase==='rain')left=0;else left=1e9}left-=dt;const near=b.road.id==='U2'&&b.s<G.sec('Kanchenjunga View').s0+20;
    if(phase==='rain'&&(left<=0||dawn)){phase='dry';left=rm?span(48,56):span(130,190);first=false;if(!dawn&&G.haze.nt.value<.5){const h=G.ahead(b.road,b.s,150);let a=Math.atan2(h.x-b.p.x,-(h.z-b.p.z));const su=Math.atan2(G.haze.sunDir.value.x,-G.haze.sunDir.value.z),d=wrap(a-su);if(Math.abs(d)<1.05)a=su+(d<0?-1.05:1.05);X.az=a;bt=0;ev='bow'}}
    else if(phase==='dry'&&left<=0&&!b.done){if(dawn||near)left=8;else X.start()}}
   const to=st==='menu'?(rm?1:0):phase==='rain'?1:0,sp1=st==='menu'?1.2:dawn?3:6;X.r=clamp(X.r+Math.sign(to-X.r)*Math.min(Math.abs(to-X.r),dt/sp1),0,1);
