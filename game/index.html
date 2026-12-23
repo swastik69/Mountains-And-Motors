@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ghat Rider</title>
+<meta name="claude:search" content="Ghat Rider is a calm low-poly 3D motorcycle game set on a Himalayan hill road near Darjeeling. Ride down steep drops, climbs, hairpins and small jumps past prayer flags, villages and Kanchenjunga, in Easy or Rider mode. A stylised downhill trail game for phone and desktop.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2f2a4a;--cream:#fdf2dc;--sun:#f7b52c;--red:#e2503f;--teal:#2f8f88;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#9fc9e4;color:var(--ink);font:500 16px/1.4 'Baloo 2',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:600 16px/1.1 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:46px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.scr,#hud{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .35s}
+body[data-s=menu] #menu,body[data-s=pause] #pause,body[data-s=end] #end,body[data-s=ride] #hud{opacity:1;visibility:visible}
+#menu{display:flex;flex-direction:column;justify-content:space-between;padding:calc(20px + var(--st)) 20px calc(20px + var(--sb))}
+h1{margin:0;font-weight:800;font-size:clamp(52px,15vw,92px);line-height:.86;color:var(--cream);text-shadow:0 4px 0 #b0413a,0 10px 24px #2f2a4a55;letter-spacing:-.02em}
+#menu>p{margin:0}.sub{color:#fff;font-size:18px;font-weight:600;text-shadow:0 1px 8px #2f2a4a99;margin:12px 0 0;max-width:22em}
+.card{background:#fdf2dcf2;border-radius:24px;padding:16px;max-width:440px;width:100%}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;background:#eadcc0;padding:9px 6px;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+#modeNote{margin:0 2px 12px;font-size:15px;min-height:2.8em}
+.go{width:100%;background:var(--red);color:#fff;font-size:22px;font-weight:800;min-height:58px;border-radius:18px}
+.row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.row button{flex:1;background:transparent;font-size:14px;padding:8px 4px;min-height:44px;white-space:nowrap}
+.mid{display:grid;place-items:center;background:#2f2a4a66;padding:20px}.mid .card{text-align:center}.mid h2{font-size:34px;line-height:1;margin:6px 0 14px;font-weight:800}.mid .card>button{width:100%;margin-top:8px}
+dl{display:flex;margin:0 0 14px}dl div{flex:1}dt{font-size:14px}dd{margin:0;font-size:24px;font-weight:800}
+#pad{position:absolute;inset:0;touch-action:none}
+.top{position:absolute;left:16px;right:16px;top:calc(12px + var(--st));display:flex;align-items:center;gap:12px;pointer-events:none;color:#fff;text-shadow:0 1px 6px #2f2a4aaa;font-weight:600}
+#prog{flex:1;height:8px;border-radius:9px;background:#2f2a4a55}#prog i{display:block;height:100%;border-radius:9px;background:var(--sun);width:0}
+#pauseB{pointer-events:auto;width:46px;padding:0;display:grid;place-items:center;background:#fdf2dcdd}
+#speed{position:absolute;left:20px;bottom:calc(22px + var(--sb));color:#fff;text-shadow:0 2px 8px #2f2a4aaa;pointer-events:none;line-height:1}#spd{font-size:54px;font-weight:800}#speed small{font-size:16px;font-weight:600;margin-left:4px}
+.ctl{position:absolute;right:16px;bottom:calc(18px + var(--sb));display:flex;gap:10px;align-items:flex-end}.ctl button{border-radius:22px;background:#fdf2dcd9}
+#gas{width:84px;height:112px;font-size:18px;background:#f7b52ce6}#brake{width:78px;height:78px}.ctl .on{transform:scale(.94);filter:brightness(.9)}
+.gears{display:flex;flex-direction:column;gap:6px;align-items:center;color:#fff;font-weight:800;font-size:24px;text-shadow:0 1px 6px #2f2a4aaa}.gears button{width:54px;height:48px;padding:0;font-size:24px}body[data-m=easy] .gears{display:none}
+#toast{position:absolute;left:0;right:0;top:calc(84px + var(--st));text-align:center;color:#fff;text-shadow:0 2px 10px #2f2a4aaa;opacity:0;transform:translateY(-8px);transition:.4s;pointer-events:none}#toast.on{opacity:1;transform:none}#toast b{display:block;font-size:32px;font-weight:800;line-height:1.05}#toast span{font-size:18px;font-weight:600}
+#hint{position:absolute;left:0;right:0;bottom:calc(170px + var(--sb));text-align:center;color:#fff;font-weight:600;font-size:18px;text-shadow:0 1px 8px #2f2a4a;pointer-events:none;transition:opacity .5s}#hint.off{opacity:0}
+#knob{position:fixed;width:120px;height:46px;margin:-23px 0 0 -60px;border-radius:40px;background:#fdf2dc4d;opacity:0;pointer-events:none;transition:opacity .2s}#knob i{position:absolute;left:41px;top:4px;width:38px;height:38px;border-radius:50%;background:var(--cream)}
+#fade{position:fixed;inset:0;background:var(--cream);opacity:0;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;background:#8fcbe8;transition:opacity .6s;padding:24px}.ready #load{opacity:0;pointer-events:none}#load b{font-size:44px;font-weight:800;color:var(--cream);text-shadow:0 3px 0 #b0413a}#bar{height:10px;border-radius:9px;background:#2f2a4a33;width:240px;margin:auto}#bar i{display:block;height:100%;width:3%;border-radius:9px;background:var(--sun)}
+#err{position:fixed;inset:0;display:grid;place-content:center;background:var(--cream);padding:28px;z-index:9;user-select:text;-webkit-user-select:text}#err h2{margin:0 0 8px;font-size:28px;line-height:1.1}
+@media(min-aspect-ratio:1/1){#menu{justify-content:space-between}.card{max-width:400px}#modeNote{min-height:0}h1{font-size:clamp(44px,13vh,96px)}h1 br{display:none}#hint{bottom:calc(40px + var(--sb))}}
+@media(max-height:460px){.sub{display:none}.card{padding:12px}.seg{margin-bottom:6px}#modeNote{display:none}.go{min-height:48px}#toast{top:56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body data-s="load">
+<canvas id="gl"></canvas>
+<div id="hud"><div id="pad"></div>
+<div class="top"><span id="alt">3070 m</span><div id="prog"><i></i></div><button id="pauseB" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z" fill="#2f2a4a"/></svg></button></div>
+<div id="toast" role="status"><b></b><span></span></div>
+<div id="hint">Slide your thumb left or right to steer</div>
+<div id="speed"><span id="spd">0</span><small>km/h</small></div>
+<div class="ctl"><div class="gears"><button id="gu" aria-label="Gear up">+</button><span id="gn">1</span><button id="gd" aria-label="Gear down">−</button></div><button id="brake">Brake</button><button id="gas">Gas</button></div>
+<div id="knob"><i></i></div></div>
+<div id="menu" class="scr"><div><h1>Ghat<br> Rider</h1><p class="sub">Tonglu to Tumling, down the ridge below Kanchenjunga</p></div>
+<div class="card"><div class="seg" id="moods"></div><div class="seg" id="mode"><button data-k="easy">Easy</button><button data-k="rider">Rider</button></div><p id="modeNote"></p><button class="go" id="ride">Ride</button><div class="row"><button id="lite"></button><button id="mute"></button><button id="tilt" hidden>Use tilt steering</button></div></div></div>
+<div id="pause" class="scr mid"><div class="card"><h2>Tea break</h2><button class="go" id="resume">Keep riding</button><button id="restart">Start from the top</button><button class="toMenu">Menu</button></div></div>
+<div id="end" class="scr mid"><div class="card"><h2>You reached Tumling</h2><dl><div><dt>Altitude</dt><dd id="eTop"></dd></div><div><dt>Descended</dt><dd id="eDown"></dd></div><div><dt>Longest jump</dt><dd id="eAir"></dd></div></dl><button class="go" id="again">Ride again</button><button class="toMenu">Menu</button></div></div>
+<div id="fade"></div>
+<div id="load"><b>Ghat Rider</b><div id="bar"><i></i></div><span>Building the mountain</span></div>
+<script>window.fail=m=>{if(document.getElementById('err'))return;const d=document.createElement('div');d.id='err';const h=document.createElement('h2'),p=document.createElement('p');h.textContent='The game could not start';p.textContent='Please send me this message: '+m;d.append(h,p);document.body.append(d)};
+addEventListener('error',e=>{const f=e.target&&e.target.tagName==='SCRIPT';if((e.message||f)&&!document.body.classList.contains('ready'))fail(e.message||'could not load '+e.target.src)},true)</script>
+<script src="lib-three.js"></script><script src="lib-rapier.js"></script>
+<script src="world.js"></script><script src="scenery.js"></script><script src="bike.js"></script><script src="physics.js"></script><script src="game.js"></script>
+</body></html>
