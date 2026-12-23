@@ -62,6 +62,7 @@ dl{display:flex;margin:0 0 14px}dl div{flex:1}dt{font-size:14px}dd{margin:0;font
 .mid .card>button.go{margin-top:0}
 @media(min-aspect-ratio:1/1){#toast,#fork,#birdL{top:calc(20px + var(--st));left:130px;right:80px}#hint{bottom:calc(120px + var(--sb))}}
 @media(prefers-reduced-motion:reduce){.tl,#wave.near{animation:none}}
+#paint{display:flex;gap:12px;justify-content:center;margin:0 0 12px}#paint button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 0 #2f2a4a44}#paint button[aria-pressed=true]{outline:4px solid #2f2a4a}
 </style></head><body data-s="load">
 <canvas id="gl"></canvas>
 <div id="hud"><div id="pad"></div>
@@ -74,7 +75,7 @@ dl{display:flex;margin:0 0 14px}dl div{flex:1}dt{font-size:14px}dd{margin:0;font
 <button id="brake" class="pedal" aria-label="Brake"><i></i><span>Brake</span></button><button id="gas" class="pedal" aria-label="Accelerate"><i></i><span>Accelerate</span></button>
 <div id="knob"><i></i></div></div>
 <div id="menu" class="scr"><div><h1>Ghat<br> Rider</h1><p class="sub">Tonglu to Tumling, below Kanchenjunga. Pick your own road at every fork.</p></div>
-<div class="card"><div class="seg" id="moods"></div><button class="go" id="ride">Ride</button><div class="row"><button id="plan">Map</button><button id="lite"></button><button id="mute"></button></div></div></div>
+<div class="card"><div id="paint" role="group" aria-label="Bike paint"></div><div class="seg" id="moods"></div><button class="go" id="ride">Ride</button><div class="row"><button id="plan">Map</button><button id="lite"></button><button id="mute"></button></div></div></div>
 <div id="perm" class="scr mid"><div class="card"><svg width="120" height="92" viewBox="0 0 120 92" aria-hidden="true"><g class="tl"><rect x="41" y="8" width="38" height="70" rx="8" fill="#2f2a4a"/><rect x="45" y="15" width="30" height="54" rx="3" fill="#7fd0f7"/><path d="M45 69 57 44l7 12 4-6 7 19z" fill="#4fa832"/><path d="M57 69c1-9 3-15 4-20 2 5 5 11 8 20z" fill="#e8ad6c"/></g><path d="M24 30c-9 9-9 24 0 33M96 30c9 9 9 24 0 33" fill="none" stroke="#e2503f" stroke-width="6" stroke-linecap="round"/></svg><h2 id="pH"></h2><p id="pP"></p><button class="go" id="allow">Allow motion sensor</button><button class="go" id="copy" hidden>Copy the link</button><button id="thumb" hidden>Ride with thumb steering</button><button class="toMenu">Menu</button></div></div>
 <div id="map" class="scr mid"><div class="card"><h2 id="mapT"></h2><div id="mapW"><canvas id="mapC"></canvas><div id="mapL"></div></div><button class="go" id="mapX">Done</button></div></div>
 <div id="pause" class="scr mid"><div class="card"><h2>Tea break</h2><button class="go" id="resume">Keep riding</button><button id="restart">Start again</button><button class="toMenu">Menu</button></div></div>
@@ -84,5 +85,5 @@ dl{display:flex;margin:0 0 14px}dl div{flex:1}dt{font-size:14px}dd{margin:0;font
 <script>window.fail=m=>{if(document.getElementById('err'))return;const d=document.createElement('div');d.id='err';const h=document.createElement('h2'),p=document.createElement('p');h.textContent='The game could not start';p.textContent='Please send me this message: '+m;d.append(h,p);document.body.append(d)};
 addEventListener('error',e=>{const f=e.target&&e.target.tagName==='SCRIPT';if((e.message||f)&&!document.body.classList.contains('ready'))fail(e.message||'could not load '+e.target.src)},true)</script>
 <script src="lib-three.js"></script><script src="lib-rapier.js"></script>
-<script src="world.js"></script><script src="scenery.js"></script><script src="bike.js"></script><script src="traffic.js"></script><script src="map.js"></script><script src="physics.js"></script><script src="game.js"></script>
+<script src="world.js"></script><script src="scenery.js"></script><script src="man.js"></script><script src="man-game.js"></script><script src="bike.js"></script><script src="biker.js"></script><script src="traffic.js"></script><script src="map.js"></script><script src="physics.js"></script><script src="game.js"></script>
 </body></html>
