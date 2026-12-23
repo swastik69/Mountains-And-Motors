@@ -4,6 +4,8 @@ const G=window.G={LAND:window.LAND};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, mix=(a,b,t)=>a+(b-a)*t, sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 const noise=createNoise2D(rnd);
+/* a side path for random numbers: extra decoration never changes where the old things stand */
+G.fork=(sd,f)=>{const k=seed;seed=sd*7919;const r=f();seed=k;return r};
 Object.assign(G,{clamp,mix,sst,rnd,noise});
 
 /* THE ROAD NETWORK. Each road is a list of points [x, z, height, left side, right side, place name].
