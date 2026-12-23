@@ -31,7 +31,7 @@ G.lushTypes=geos=>G.fork(41,()=>{geos.pineA=fir(8.6,2.45,['#22904c','#2fa552','#
 /* grass, flowers, ferns and loose stones along the road, in their own random order so nothing else moves */
 G.planting=(add,mtx)=>G.fork(97,()=>{const P=G.path;for(let i=1;i<P.N-1;i++){const r=G.roads[P.rid[i]],s=i*2,h=P.h[i],cx=Math.cos(h),sx=Math.sin(h),sec=G.secAt(s),ford=G.broken(s);
   const at=(u)=>{const f=(rnd()-.5)*2.2;return[P.x[i]+cx*u+Math.sin(h)*f,P.z[i]+sx*u-Math.cos(h)*f]};
-  if(rnd()<(ford>.3?.9:.42)){const u=(rnd()<.5?-1:1)*(rnd()<.3?rnd()*3:2.5+rnd()*1.2),[x,z]=at(u);add(s,'peb',mtx(x,P.y[i]+.0,z,.7+rnd()*.7,rnd()*6))}
+  if(rnd()<(ford>.3?.9:.42)&&G.paved(s)<.3){const u=(rnd()<.5?-1:1)*(rnd()<.3?rnd()*3:2.5+rnd()*1.2),[x,z]=at(u);add(s,'peb',mtx(x,P.y[i]+.0,z,.7+rnd()*.7,rnd()*6))}
   for(const sd of[-1,1]){const kind=sd<0?sec.L:sec.R,m=kind==='village'?2:3;for(let q=0;q<m;q++){const w=rnd(),u=3.75+w*w*5.4,[x,z]=at(sd*u);if(G.nearest(x,z).d<3.62||!G.free(x,z)||G.inFord(s))continue;const D=G.nearest(x,z).d,rib=P.y[i]-(D<4.6?.02+(D-3.55)*.13:.16+(D-4.6)*.53),y=D<4.75?rib:Math.max(D<5.7?rib:-1e9,G.H(x,z));if(D>6.2&&G.H.steep>.8&&kind==='up'&&D>7)continue;add(s,'lawn',mtx(x,y-.01,z,.85+rnd()*.7,rnd()*6.3))}
    if(rnd()<(kind==='meadow'||kind==='wood'||kind==='river'?.34:.16)){const u=4.7+rnd()*5,[x,z]=at(sd*u);if(G.nearest(x,z).d>4.5&&G.free(x,z)){const y=G.H(x,z);if(Math.abs(G.H(x+.6,z)-y)<.55){const k=kind==='wood'||rnd()<.25?'fern':['daisy','poppy','mari','daisy'][Math.floor((s/46+rnd()*1.3))%4];for(let q=0;q<(k==='fern'?1:2);q++){const X=x+(rnd()-.5)*1.4*q,Z=z+(rnd()-.5)*1.4*q;add(s,k,mtx(X,G.H(X,Z)-.02,Z,.95+rnd()*.6,rnd()*6.3))}}}}}}});
 

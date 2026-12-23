@@ -34,7 +34,7 @@ G.initPhysics=async(tick)=>{
    const vn=v.y-vf*Math.tan(slope);v.y+=Math.max(0,Math.max(0,comp)*165-vn*17+(comp>0?GR:0))*dt;
    /* smooth cruise: rolls along by itself, Accelerate goes faster, Brake stops and stays stopped */
    const back=c.rev&&!c.gas;if(c.brake&&vf<.6||back)B.hold=true;if(c.gas)B.hold=false;
-   let vt=c.gas?17.5:9.2,km=0;for(let q=1;q<10;q++){const a=G.ahead(B.road,B.s,q*3.4-1),b=G.ahead(B.road,B.s,q*3.4+1);const kk=Math.abs(wrap(b.h-a.h))/2;if(kk>km)km=kk}
+   let vt=(c.gas?17.5:9.2)+G.paved(B.s)*1.5,km=0;for(let q=1;q<10;q++){const a=G.ahead(B.road,B.s,q*3.4-1),b=G.ahead(B.road,B.s,q*3.4+1);const kk=Math.abs(wrap(b.h-a.h))/2;if(kk>km)km=kk}
    vt=Math.min(vt,Math.sqrt((c.gas?5.6:3.6)/Math.max(km,.002)));if(off)vt=Math.min(vt,6);if(c.auto)vt=Math.min(vt,8);
    vt*=1-clamp(B.slope*.9,-.28,.34);if(c.block!==undefined)vt=Math.min(vt,c.block);if(c.slow!==undefined)vt=Math.min(vt,c.slow);if(c.brake||B.hold||c.stop)vt=0;const rv=back&&!c.brake&&vf<.35&&(B.road.i>0||B.s>B.road.s0+4);if(rv)vt=-2.5;
    const want=clamp((vt-vf)*1.15,c.brake||back&&vf>.35?-7:c.stop?-3:c.block!==undefined?-6:-2.2,c.gas?3.1:1.9);B.cmd+=(want-B.cmd)*(1-Math.exp(-(want<B.cmd?9:3.2)*dt));

@@ -30,7 +30,7 @@ G.buildTraffic=(scene,bike)=>{
  /* returns a speed limit for the rider if somebody is in the way */
  T.step=(dt,t,b,wave,say,snd)=>{
   let block;T.near=null;let nd=1e9;
-  if((T.next-=dt)<0){T.next=3.2+rnd()*4.2;const free=veh.filter(v=>!v.on);if(free.length&&!b.done){const v=free[Math.floor(rnd()*free.length)],a=G.ahead(b.road,b.s,190);if(a.road.s1-a.s>12&&Math.hypot(a.x-b.p.x,a.z-b.p.z)>90&&!veh.some(q=>q.on&&q.road===a.road&&Math.abs(q.s-a.s)<26)){Object.assign(v,{on:true,road:a.road,s:a.s,v:v.sp,said:0,toot:0,stall:0,yaw:a.h+Math.PI,u:1.75,flash:0,init:1});v.o.visible=true}}}
+  if((T.next-=dt)<0){T.next=3.2+rnd()*4.2;const free=veh.filter(v=>!v.on);if(free.length&&!b.done){const v=free[Math.floor(rnd()*free.length)],a=G.ahead(b.road,b.s,190);if(a.road.s1-a.s>(a.road.id==='C'?75:12)&&Math.hypot(a.x-b.p.x,a.z-b.p.z)>90&&!veh.some(q=>q.on&&q.road===a.road&&Math.abs(q.s-a.s)<26)){Object.assign(v,{on:true,road:a.road,s:a.s,v:v.sp,said:0,toot:0,stall:0,yaw:a.h+Math.PI,u:1.75,flash:0,init:1});v.o.visible=true}}}
   for(const v of veh){if(!v.on)continue;
    if(v.init){const q=G.at(v.s);v.o.position.set(q.x+Math.cos(q.h)*v.u,q.y,q.z+Math.sin(q.h)*v.u)}
    let vt=v.sp;const dx=v.o.position.x-b.p.x,dz=v.o.position.z-b.p.z,dist=Math.hypot(dx,dz),fx=Math.sin(b.yaw),fz=-Math.cos(b.yaw),al=dx*fx+dz*fz,lat=dx*Math.cos(b.yaw)+dz*Math.sin(b.yaw);

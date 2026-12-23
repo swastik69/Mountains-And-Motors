@@ -32,6 +32,10 @@ const POSE={
   leg:[{s:1,hp:[.098,.62,0],kn:[.138,.4,-.022],an:[.15,.17,.01],yaw:.24},{s:-1,hp:[-.098,.62,0],kn:[-.138,.4,-.022],an:[-.15,.17,.01],yaw:-.24}],turn:.12},
  ride:{lean:-.2,hip:[0,.385,.37],arm:[{s:1,sh:[.232,1.435,.18],el:[.47,1.2,.05],wr:[.385,1.215,-.235],hand:'grip'},{s:-1,sh:[-.232,1.435,.18],el:[-.47,1.2,.05],wr:[-.385,1.215,-.235],hand:'grip'}],
   leg:[{s:1,hp:[.105,1.0,.36],kn:[.27,.83,-.02],an:[.262,.53,.21],yaw:.12},{s:-1,hp:[-.105,1.0,.36],kn:[-.27,.83,-.02],an:[-.262,.53,.21],yaw:-.12}],turn:0}};
+/* off the bike, for friends together: on a log with a glass of chai, glass held high, and standing for a photo */
+const LEGS=[{s:1,hp:[.105,.42,.02],kn:[.165,.425,-.225],an:[.175,.18,-.27],yaw:.25},{s:-1,hp:[-.105,.42,.02],kn:[-.165,.425,-.225],an:[-.175,.18,-.27],yaw:-.25}],LARM={s:-1,sh:[-.25,.865,.01],el:[-.41,.66,.0],wr:[-.2,.585,-.12],hand:'grip'};
+POSE.sit={lean:0,hip:[0,-.2,0],arm:[{s:1,sh:[.25,.865,.01],el:[.42,.67,-.03],wr:[.235,.765,-.2],hand:'thumb'},LARM],leg:LEGS,turn:.0};
+POSE.cheer={lean:0,hip:[0,-.2,0],arm:[{s:1,sh:[.25,.865,.01],el:[.47,.98,-.08],wr:[.36,1.22,-.2],hand:'thumb'},LARM],leg:LEGS,turn:.0};
 POSE.kit=POSE.ride;
 G.buildMan=(poseName='stand',o={})=>{
  const Q=POSE[poseName],root=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group();root.add(body);body.add(head);const hy=1.2;head.position.set(0,hy,0);

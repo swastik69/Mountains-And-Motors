@@ -85,6 +85,9 @@ G.free=(x,z)=>{if(G.onRail&&G.onRail(x,z,2.5))return false;if(G.riverAt(x,z).d<9
 /* how broken the road is: washed out at every ford, and a few rough patches between */
 const rough=[['Tonglu fork',14],['Way back up',40],['Cloud descent',50],['Hairpin 3',4],['Prayer flag pass',60]].map(([n,o])=>G.sec(n).s0+o);
 G.broken=s=>{let b=0;for(const f of G.falls)b=Math.max(b,sst(15,6,Math.abs(s-f.s)));for(const r of rough)b=Math.max(b,.85*sst(11,5,Math.abs(s-r)));return b};
+/* the two high roads are modern tarmac; the hill roads stay dirt. Where water crosses, the tarmac breaks up */
+const TAR=[['U1',44,58],['U2',44,58]].map(([id,a,b])=>{const r=G.road(id);return[r.s0+a,r.s1-b]});
+G.paved=s=>{for(const[a,b]of TAR)if(s>a-8&&s<b+8)return sst(a-7,a+3,s)*sst(b+7,b-3,s)*(1-sst(0,.35,G.broken(s)));return 0};
 G.inFord=s=>{for(const f of G.falls)if(Math.abs(s-f.s)<4)return f;return null};
 const water=(h,x,z,D)=>{for(const f of G.falls){const dx=x-f.x,dz=z-f.z;if(dx*dx+dz*dz>8100)continue;const a=dx*Math.sin(f.h)-dz*Math.cos(f.h),u=(dx*Math.cos(f.h)+dz*Math.sin(f.h))*f.side,A=Math.abs(a);
   if(u>4&&A<32&&u<82){const w=sst(32,13,A)*sst(82,48,u)*sst(5,7,u),top=f.H*(1-.28*sst(4,24,A)),t=f.y-.35+top*sst(10.4,12.8,u)+Math.max(0,u-13)*.32+noise(x*.09,z*.09)*1.1*sst(9,12,u);h=mix(h,Math.max(t,u>13?h*.35+t*.65:t),w);h-=1.7*Math.exp(-((a/2.7)**2))*sst(12,13.5,u)*sst(60,30,u)}
@@ -150,11 +153,11 @@ G.buildTerrain=async(scene,tick)=>{
  const NF=gridN(V,nx+1,nz+1),BS=22;for(let bj=0;bj<nz;bj+=BS)for(let bi=0;bi<nx;bi+=BS){const mp=new Map(),p=[],nr=[],t=[],ix=[],v=k=>{let q=mp.get(k);if(q===undefined){q=p.length/3;mp.set(k,q);p.push(V[k][0],V[k][1],V[k][2]);nr.push(...NF[k]);t.push(99,.5)}return q};
   for(let j=bj;j<Math.min(nz,bj+BS);j++)for(let i=bi;i<Math.min(nx,bi+BS);i++){const A=j*(nx+1)+i,B=A+1,E=A+nx+1,F=E+1;if(Math.min(V[A][3],V[B][3],V[E][3],V[F][3])<46)continue;ix.push(v(A),v(E),v(B),v(B),v(E),v(F))}if(ix.length)scene.add(mesh(p,nr,t,ix,G.ground))}G.farV=V}
  /* road ribbon: aT.x carries the distance from the centre line, so the shader can paint tracks and verges */
- {const U=[-5.8,-4.6,-3.55,-2.2,-1.1,0,1.1,2.2,3.55,4.6,5.8],Y=[-.8,-.16,-.02,.0,-.05,.05,-.05,.0,-.02,-.16,-.8],K=U.length,V=[],TT=[];
- for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);const bk=G.broken(i*DS);U.forEach((u,k)=>{const vx=P.x[i]+cx*u,vz=P.z[i]+sx*u;V.push([vx,P.y[i]+Y[k]+(k&&k<K-1?noise(i*.4,k*3)*.025+bk*(noise(i*.9,k*2.3)*.075-.03):0),vz]);TT.push(Math.min(Math.abs(u),G.nearest(vx,vz).d),bk)})}
+ {const U=[-5.8,-4.6,-3.55,-2.2,-1.1,0,1.1,2.2,3.55,4.6,5.8],Y=[-.8,-.16,-.02,.0,-.05,.05,-.05,.0,-.02,-.16,-.8],K=U.length,V=[],TT=[],SS=[];
+ for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);const bk=G.broken(i*DS),pv=G.paved(i*DS);U.forEach((u,k)=>{const vx=P.x[i]+cx*u,vz=P.z[i]+sx*u;V.push([vx,P.y[i]+Y[k]+(k&&k<K-1?noise(i*.4,k*3)*.025+bk*(noise(i*.9,k*2.3)*.075-.03):0),vz]);TT.push(Math.min(Math.abs(u),G.nearest(vx,vz).d),bk-pv);SS.push(i*DS)})}
  const NN=[];{const M=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],B=V[b],C=V[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){M[k][0]+=x;M[k][1]+=y;M[k][2]+=z}};for(let i=0;i<N-1;i++)if(rid[i]===rid[i+1])for(let k=0;k<K-1;k++){const a=i*K+k;f(a,a+1,a+K);f(a+1,a+K+1,a+K)}for(const m of M){const l=Math.hypot(...m)||1;NN.push(m[0]/l,m[1]/l,m[2]/l)}}
  for(const r of ROADS)for(let q0=r.i0;q0<r.i1;q0+=60){const e=Math.min(q0+60,r.i1),ix=[],cv=[];for(let i=0;i<e-q0;i++)for(let k=0;k<K-1;k++){const a=i*K+k,t=[a,a+1,a+K,a+1,a+K+1,a+K];ix.push(...t);for(const o of t)cv.push(...V[q0*K+o])}
-  const m=mesh(V.slice(q0*K,(e+1)*K).flat(),NN.slice(q0*K*3,(e+1)*K*3),TT.slice(q0*K*2,(e+1)*K*2),ix,G.roadMat);m.receiveShadow=true;scene.add(m);G.col.push(new Float32Array(cv));
+  const m=mesh(V.slice(q0*K,(e+1)*K).flat(),NN.slice(q0*K*3,(e+1)*K*3),TT.slice(q0*K*2,(e+1)*K*2),ix,G.roadMat);m.geometry.setAttribute('aS',new THREE.Float32BufferAttribute(SS.slice(q0*K,(e+1)*K),1));m.receiveShadow=true;scene.add(m);G.col.push(new Float32Array(cv));
   /* far away the same strip with a quarter of the rows */
   const ro=[],co=[0,2,5,8,10],f=[];for(let i=0;i<e-q0;i+=4)ro.push(i);ro.push(e-q0);for(let a=0;a<ro.length-1;a++)for(let b=0;b<4;b++){const A=ro[a]*K+co[b],B=ro[a]*K+co[b+1],E=ro[a+1]*K+co[b],F=ro[a+1]*K+co[b+1];f.push(A,B,E,B,F,E)}const g2=new THREE.BufferGeometry();for(const k in m.geometry.attributes)g2.setAttribute(k,m.geometry.attributes[k]);g2.setIndex(f);const md=((q0+e)>>1);G.land.push({m:[m],g:[m.geometry,g2],x:P.x[md],z:P.z[md],k:120})}}
 };
