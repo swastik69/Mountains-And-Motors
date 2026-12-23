@@ -2,15 +2,16 @@
 {
 const {clamp,mix,sst,rnd,noise}=G,V3=THREE.Vector3,C=h=>new THREE.Color(h);
 /* height + distance haze shared by every material */
-G.haze={hazeCol:{value:C('#f3d9c4')},hazeSun:{value:C('#ffd9a0')},hazeLow:{value:C('#fff')},sunDir:{value:new V3(0,1,0)},hazeK:{value:.00055},lowY:{value:-60},hazeMax:{value:.86},rimK:{value:.32},rimCol:{value:C('#e8f3ff')}};
+G.haze={hazeCol:{value:C('#f3d9c4')},hazeSun:{value:C('#ffd9a0')},hazeLow:{value:C('#fff')},sunDir:{value:new V3(0,1,0)},hazeK:{value:.00055},lowY:{value:-60},hazeMax:{value:.86},rimK:{value:.32},rimCol:{value:C('#e8f3ff')},nt:{value:0},hlP:{value:new V3()},hlD:{value:new V3(0,0,-1)}};G.emis=[];
 const haze=m=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,G.haze);
  s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=transpose(mat3(viewMatrix))*mvPosition.xyz;');
- s.fragmentShader='varying vec3 vW;uniform vec3 hazeCol,hazeSun,hazeLow,sunDir;uniform float hazeK,lowY,hazeMax,rimK;uniform vec3 rimCol;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+ s.fragmentShader='varying vec3 vW;uniform vec3 hazeCol,hazeSun,hazeLow,sunDir;uniform float hazeK,lowY,hazeMax,rimK;uniform vec3 rimCol,hlP,hlD;uniform float nt;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
  float hd=length(vW),wy=vW.y+cameraPosition.y;float hf=1.-exp(-hd*hazeK);
  float lo=smoothstep(lowY+30.,lowY-70.,wy)*smoothstep(60.,420.,hd);
  vec3 hc=mix(hazeCol,hazeSun,pow(max(dot(normalize(vW),sunDir),0.),5.)*.7);
  float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.)*smoothstep(-.35,.7,(vec4(normal,0.)*viewMatrix).y);
  outgoingLight+=rimCol*rim*rimK;
+ if(nt>.001){vec3 hL=hlP-vW;float hl=length(hL);hL/=hl;float hq=dot(-hL,hlD);vec3 hn=(vec4(normal,0.)*viewMatrix).xyz;float hb=smoothstep(.80,.985,hq)*2.7/(1.+hl*hl*.0035)+smoothstep(.2,.9,hq)*.5/(1.+hl*hl*.03);outgoingLight+=diffuseColor.rgb*vec3(1.,.83,.56)*hb*(.32+.68*max(dot(hn,hL),0.))*nt;}
  outgoingLight=mix(outgoingLight,hc,min(hf,hazeMax));outgoingLight=mix(outgoingLight,hazeLow,lo*.9);
  #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'haze'+(m.userData.k||'');return m};
 G.hazeMat=haze;G.peakGlow={value:new V3(1,1,1)};
@@ -21,7 +22,7 @@ G.hazeMat=haze;G.peakGlow={value:new V3(1,1,1)};
 /* satin toy material: colour from vertices, roughness + metalness from the 'rm' attribute */
 G.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:.9});haze(G.mat);
 {const o=G.mat.onBeforeCompile;G.mat.userData.k='pbr';G.mat.onBeforeCompile=s=>{o(s);s.vertexShader='attribute vec2 rm;varying vec2 vRM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRM=rm;');
- s.fragmentShader='varying vec2 vRM;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vRM.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vRM.y;')}}
+ s.fragmentShader='varying vec2 vRM;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=vRM.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=max(vRM.y,0.);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*step(vRM.y,-.5)*(.12+nt*1.5);')}}
 /* painted ground */
 const lin=h=>{const c=C(h);return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`};
 const painted=(key,body,flat)=>{const m=haze(new THREE.MeshLambertMaterial({color:'#fff'}));const o=m.onBeforeCompile;m.userData.k=key;m.onBeforeCompile=s=>{o(s);s.uniforms.brush={value:G.brush};
@@ -51,7 +52,7 @@ const swayMat=haze(new THREE.MeshLambertMaterial({vertexColors:true}));
 
 /* ---------- small geometry kit: everything is faceted, coloured per face ---------- */
 const K=G.K={};
-K.RM={'#a9dcf7':[.06,.35],'#a9a3bf':[.32,.75],'#4a4463':[.5,.15],'#f7b52c':[.26,0],'#ffb81f':[.22,0],'#ff5a3c':[.55,0],'#1fb5a6':[.5,0],'#6b4433':[.55,0],'#3f63b8':[.7,0],'#fdf2dc':[.38,0],'#e2503f':[.3,0],'#d9d5e6':[.25,.85],'#cfcade':[.3,.8],'#b9b4cc':[.3,.8],'#8e88a8':[.35,.7],'#3a3550':[.85,0],'#fff3c4':[.12,0]};
+K.RM={'#ffe08a':[.4,-1],'#ffd98a':[.4,-1],'#ffb530':[.4,-1],'#a9dcf7':[.06,.35],'#a9a3bf':[.32,.75],'#4a4463':[.5,.15],'#f7b52c':[.26,0],'#ffb81f':[.22,0],'#ff5a3c':[.55,0],'#1fb5a6':[.5,0],'#6b4433':[.55,0],'#3f63b8':[.7,0],'#fdf2dc':[.38,0],'#e2503f':[.3,0],'#d9d5e6':[.25,.85],'#cfcade':[.3,.8],'#b9b4cc':[.3,.8],'#8e88a8':[.35,.7],'#3a3550':[.85,0],'#fff3c4':[.12,0]};
 /* smooth with crisp creases, soft light-to-dark gradient from top to bottom */
 K.paint=(g,c,v=0,shade=.14,cr=.85)=>{g=g.index?g.toNonIndexed():g;for(const a of Object.keys(g.attributes))if(a!=='position')g.deleteAttribute(a);g=toCreasedNormals(g,cr);
  const p=g.attributes.position,o=[],h=(Array.isArray(c)?c[0]:c),k=C(h),r=K.RM[h]||[.62,0],m=[];g.computeBoundingBox();const y0=g.boundingBox.min.y,yh=g.boundingBox.max.y-y0||1;
@@ -91,7 +92,7 @@ G.buildScenery=(scene,lite)=>{
  const P=G.path,SEG=90,geos={};for(const k in TYPES)geos[k]=TYPES[k][0]();
  const put=[],base=G.roads.map(r=>{const b=put.length;for(let q=0;q<Math.ceil((r.len+1)/SEG);q++)put.push({c:Math.min(r.s1,r.s0+(q+.5)*SEG),g:{}});return b});
  const mtx=(x,y,z,s,r,t=0)=>new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(t*(rnd()-.5),r,t*(rnd()-.5))),new V3(s,s*(.88+rnd()*.28),s));
- const add=(s,k,m)=>{const i=clamp(s/2|0,0,P.N-1),r=G.roads[P.rid[i]],g=put[base[r.i]+Math.floor((i*2-r.s0)/SEG)].g;(g[k]||(g[k]=[])).push(m)};
+ const add=(s,k,m)=>{if(G.blocked(m.elements[12],m.elements[14],k))return;const i=clamp(s/2|0,0,P.N-1),r=G.roads[P.rid[i]],g=put[base[r.i]+Math.floor((i*2-r.s0)/SEG)].g;(g[k]||(g[k]=[])).push(m)};
  const ok=(x,z,min)=>G.nearest(x,z).d>min&&G.free(x,z);
  const dens=lite?.55:1;
  for(let i=0;i<P.N-1;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h),sec=G.secAt(i*2),dens=(lite?.55:1)*.86;
@@ -148,7 +149,7 @@ function props(scene,geos,lite){
  for(const n of['Ridge Pass','Kanchenjunga View']){const q=S(n);for(let i=0;i<3;i++)add(flags([-8,5.8,0],[8,6.2,3],22),q+36+i*7,0);add(chorten(),q+66,n==='Ridge Pass'?-8.6:8.6,0,-.6,1.8)}
  const pf=S('Prayer flag pass');for(let i=0;i<3;i++)add(flags([-9,6,0],[9,6.4,3],24),pf+14+i*6,0);
  /* chai stalls */
- const stall=()=>K.join([K.box(3.4,.95,1.1,'#2f8fe0',0,.5,.8),K.box(3.7,.12,1.4,'#fff3da',0,1.02,.8),...[[-1.7,1.3],[1.7,1.3],[-1.7,-1.3],[1.7,-1.3]].map(([x,z])=>K.tube([x,0,z],[x,2.5,z],.06,'#96613f',6)),K.box(4.4,.14,3.6,'#ffb02e',0,2.62,0,.1),K.box(3.4,1.9,.1,'#ffb99a',0,1.1,-1.3),K.cyl(.2,.16,.3,12,'#a9a3bf',-.9,1.23,.8),K.cyl(.11,.09,.2,10,'#fdf2dc',0,1.18,.9),K.cyl(.11,.09,.2,10,'#fdf2dc',.3,1.18,.75),K.box(1.8,.1,.4,'#96613f',0,.5,2.1),K.box(.1,.5,.36,'#96613f',-.7,.25,2.1),K.box(.1,.5,.36,'#96613f',.7,.25,2.1)]);
+ const stall=()=>K.join([K.box(3.4,.95,1.1,'#2f8fe0',0,.5,.8),K.box(3.7,.12,1.4,'#fff3da',0,1.02,.8),...[[-1.7,1.3],[1.7,1.3],[-1.7,-1.3],[1.7,-1.3]].map(([x,z])=>K.tube([x,0,z],[x,2.5,z],.06,'#96613f',6)),K.box(4.4,.14,3.6,'#ffb02e',0,2.62,0,.1),K.box(3.4,1.9,.1,'#ffb99a',0,1.1,-1.3),K.cyl(.2,.16,.3,12,'#a9a3bf',-.9,1.23,.8),K.cyl(.11,.09,.2,10,'#fdf2dc',0,1.18,.9),K.cyl(.11,.09,.2,10,'#fdf2dc',.3,1.18,.75),K.box(1.8,.1,.4,'#96613f',0,.5,2.1),K.box(.1,.5,.36,'#96613f',-.7,.25,2.1),K.box(.1,.5,.36,'#96613f',.7,.25,2.1),...[-2,-1,0,1,2].map(i=>K.mv(K.paint(new THREE.IcosahedronGeometry(.075,1),'#ffe08a',0,0,3),i*.95,2.42,1.95))]);
  const st0=stall();for(const[,s,u]of G.stalls){add(st0,s,u,-Math.sign(u)*Math.PI/2,0,1.8);const b=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.62),G.textMat((c,w,h)=>{c.fillStyle='#e2412f';c.fillRect(0,0,w,h);c.fillStyle='#fff3da';c.font=FONT;c.textAlign='center';c.fillText('CHAI · MOMO',w/2,h*.66)},512,144));const m=add(b,s,u-Math.sign(u)*2.0,-Math.sign(u)*Math.PI/2,2.95);m.castShadow=false}
  /* junction signs: a post with two arrow boards */
  for(const id of['A','B']){const r=G.road(id),g=new THREE.Group();const post=new THREE.Mesh(K.join([K.tube([0,-1,0],[0,4.3,0],.09,'#96613f',8),K.mv(K.paint(new THREE.IcosahedronGeometry(.17,1),'#ffb81f',0,0,3),0,4.4,0)]),G.mat);post.castShadow=true;g.add(post);
@@ -163,11 +164,12 @@ function props(scene,geos,lite){
 G.MOODS={
  morning:{name:'Morning',el:36,az:-128,sun:'#ffe9c4',si:3.5,sky:'#a9c8ff',gnd:'#c99a86',hi:1.35,top:'#2f8df0',mid:'#7fd0f7',hor:'#fff0d2',glow:'#fff1cf',haze:'#8fc8f2',hs:'#ffe9c9',low:'#eef6fb',k:.00042,cloud:'#ffffff',ex:1.0},
  golden:{name:'Golden',el:19,az:-104,sun:'#ffb765',si:4.2,sky:'#c3b4e4',gnd:'#cf9c8c',hi:1.45,top:'#5b6fc0',mid:'#f0a58e',hor:'#ffd594',glow:'#ffe2a0',haze:'#e9b3a8',hs:'#ffcf86',low:'#ffdcc0',k:.0005,cloud:'#ffe3cf',ex:1.02},
+ night:{name:'Night',el:38,az:-118,md:[-34,17],sun:'#a9c0ff',si:1.5,sky:'#5a74c8',gnd:'#3a3266',hi:1.25,top:'#0a1244',mid:'#1d2f78',hor:'#4a5cab',glow:'#9db4f4',haze:'#2b3d86',hs:'#3b4f9c',low:'#5468b0',k:.00045,cloud:'#8b9ad8',ex:1.08,nt:1,pk:[1.35,1.45,1.75]},
  mist:{name:'Mist',el:42,az:-120,sun:'#f4efe4',si:1.9,sky:'#cfe0ea',gnd:'#9d9db5',hi:2.5,top:'#a9c7d4',mid:'#cfdfe2',hor:'#e8ecea',glow:'#ffffff',haze:'#d5e0e3',hs:'#eef0ea',low:'#e8eef0',k:.0042,cloud:'#f4f7f7',ex:1.0}};
 G.buildSky=(scene)=>{
- const u=G.skyU={top:{value:C('#fff')},mid:{value:C('#fff')},hor:{value:C('#fff')},glow:{value:C('#fff')},sd:G.haze.sunDir};
+ const u=G.skyU={top:{value:C('#fff')},mid:{value:C('#fff')},hor:{value:C('#fff')},glow:{value:C('#fff')},sd:{value:new V3(0,1,0)},nt:G.haze.nt};G.scene=scene;
  const sky=G.sky=new THREE.Mesh(new THREE.SphereGeometry(7000,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:u,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'varying vec3 d;uniform vec3 top,mid,hor,glow,sd;void main(){vec3 n=normalize(d);float h=n.y;vec3 c=mix(hor,mid,smoothstep(-.02,.2,h));c=mix(c,top,smoothstep(.12,.62,h));float s=max(dot(n,sd),0.);c=mix(c,glow,pow(s,7.)*.45);c=mix(c,vec3(1.,.98,.9),smoothstep(.9987,.9991,s));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
+  fragmentShader:'varying vec3 d;uniform vec3 top,mid,hor,glow,sd;uniform float nt;float hs(vec3 p){return fract(sin(dot(p,vec3(12.989,78.233,37.719)))*43758.545);}void main(){vec3 n=normalize(d);float h=n.y;vec3 c=mix(hor,mid,smoothstep(-.02,.2,h));c=mix(c,top,smoothstep(.12,.62,h));float s=max(dot(n,sd),0.);c=mix(c,glow,pow(s,7.)*.45);if(nt>.001){for(int k=0;k<2;k++){vec3 q=n*(k==0?95.:190.),f=floor(q);float r=hs(f);float d=length(fract(q)-.5);c+=vec3(.85,.92,1.)*smoothstep(k==0?.26:.36,.03,d)*step(k==0?.955:.93,r)*(k==0?1.5:.7)*smoothstep(.02,.2,h)*nt;}float mw=exp(-pow(dot(n,normalize(vec3(.62,.35,.70)))/.17,2.));c+=vec3(.20,.22,.40)*mw*smoothstep(.0,.35,h)*.55*nt;c+=glow*pow(s,60.)*.32*nt;} vec3 dc=vec3(1.,.98,.9);if(nt>.5){vec3 mx=normalize(cross(sd,vec3(0.,1.,0.)));vec2 mp=vec2(dot(n,mx),dot(n,cross(mx,sd)))*26.;float cr=smoothstep(.42,.3,length(mp-vec2(.35,.25)))+smoothstep(.3,.2,length(mp-vec2(-.4,.4)))+smoothstep(.36,.26,length(mp-vec2(-.15,-.45)));dc=mix(vec3(1.,.99,.92),vec3(.82,.84,.92),clamp(cr,0.,1.)*.6);} c=mix(c,dc,smoothstep(.9987,.9991,s));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
  sky.frustumCulled=false;scene.add(sky);
  G.sun=new THREE.DirectionalLight('#fff',3);G.hemi=new THREE.HemisphereLight('#fff','#fff',1.6);scene.add(G.sun,G.sun.target,G.hemi);
  /* the high Himalaya: a faceted ring with the Kanchenjunga massif straight ahead */
@@ -183,16 +185,16 @@ G.buildSky=(scene)=>{
  hills.position.set(G.cx,G.minY,G.cz);scene.add(hills);
  /* cloud sea: soft faceted puffs lying in the valleys */
  const puff=()=>{const a=[];for(let i=0;i<6;i++){const r=1-Math.abs(i-2.5)*.17+rnd()*.2;a.push(K.mv(K.paint(puffG(r,1,.1),'#ffffff',0,.06,3),(i-2.5)*.85,r*.25,(rnd()-.5)*1.1,0,rnd()*6,0,[1.15,.62,1]))}return K.join(a)};
- G.cloudMat=haze(new THREE.MeshLambertMaterial({vertexColors:true,emissive:'#8fa0c0',emissiveIntensity:.35}));
+ G.cloudMat=haze(new THREE.MeshLambertMaterial({vertexColors:true,emissive:'#8fa0c0',emissiveIntensity:.35}));G.emis.push([G.cloudMat,.35]);
  const pg=puff(),sect=Array.from({length:8},()=>[]),M=new THREE.Matrix4(),Q=new THREE.Quaternion();
  for(let i=0;i<130;i++){const hi=i>=100;let x,z,y,s;if(hi){const a=rnd()*6.283,r=1500+rnd()*2000;x=G.cx+Math.sin(a)*r;z=G.cz-Math.cos(a)*r;y=600+rnd()*420;s=60+rnd()*80}else{const sd=rnd()<.5?-1:1;x=G.cx+sd*(430+Math.pow(rnd(),1.4)*1300);z=G.cz+(rnd()-.5)*3600;y=G.minY-85+rnd()*45;s=42+rnd()*80}
   Q.setFromEuler(new THREE.Euler(0,rnd()*6,0));M.compose(new V3(x,y,z),Q,new V3(s*1.25,s*(hi?.55:.6),s));sect[Math.floor((Math.atan2(x-G.cx,z-G.cz)/6.2832+.5)*7.999)].push(M.clone())}
  G.clouds=new THREE.Group();for(const l of sect)if(l.length){const im=new THREE.InstancedMesh(pg,G.cloudMat,l.length);l.forEach((m,i)=>im.setMatrixAt(i,m));im.computeBoundingSphere();G.clouds.add(im)}scene.add(G.clouds);
 };
 /* put a palette on the whole world: sun, sky, haze, clouds and the glow on the high peaks */
-G.moodPal=k=>Object.assign({hm:k==='mist'?.97:.74,pk:[1,1,1]},G.MOODS[k]);
+G.moodPal=k=>Object.assign({hm:k==='mist'?.97:.74,pk:[1,1,1],nt:0},G.MOODS[k]);
 G.applyPal=(m,renderer)=>{const e=m.el*Math.PI/180,a=m.az*Math.PI/180;G.haze.sunDir.value.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
  G.sun.color.set(m.sun);G.sun.intensity=m.si;G.hemi.color.set(m.sky);G.hemi.groundColor.set(m.gnd);G.hemi.intensity=m.hi;
- const u=G.skyU;u.top.value.set(m.top);u.mid.value.set(m.mid);u.hor.value.set(m.hor);u.glow.value.set(m.glow);G.haze.hazeCol.value.set(m.haze);G.haze.hazeSun.value.set(m.hs);G.haze.hazeLow.value.set(m.low);G.haze.hazeK.value=m.k;G.haze.lowY.value=G.minY-45;G.cloudMat.color.set(m.cloud);renderer.toneMappingExposure=m.ex;G.haze.hazeMax.value=m.hm;G.peakGlow.value.set(...m.pk)};
+ const u=G.skyU;u.top.value.set(m.top);u.mid.value.set(m.mid);u.hor.value.set(m.hor);u.glow.value.set(m.glow);G.haze.hazeCol.value.set(m.haze);G.haze.hazeSun.value.set(m.hs);G.haze.hazeLow.value.set(m.low);G.haze.hazeK.value=m.k;G.haze.lowY.value=G.minY-45;G.cloudMat.color.set(m.cloud);renderer.toneMappingExposure=m.ex;G.haze.hazeMax.value=m.hm;G.peakGlow.value.set(...m.pk);const nt=m.nt||0;G.haze.nt.value=nt;G.haze.rimK.value=mix(.32,.2,nt);if(m.md){const b=m.md[0]*Math.PI/180,q=m.md[1]*Math.PI/180;G.skyU.sd.value.set(Math.sin(b)*Math.cos(q),Math.sin(q),-Math.cos(b)*Math.cos(q))}else G.skyU.sd.value.copy(G.haze.sunDir.value);G.scene.environmentIntensity=mix(.55,.2,nt);for(const[q,v]of G.emis)q.emissiveIntensity=v*mix(1,.3,nt)};
 G.setMood=(k,renderer)=>{G.mood=k;G.applyPal(G.moodPal(k),renderer)};
 }

@@ -79,7 +79,7 @@ const RV=(id,a,b,off)=>{const p=[];let y=1e9;for(let s=a;s<=b;s+=3){const q=G.at
 G.rivers=[RV('D1',G.sec('Tea Valley').s0+2,G.sec('Rhododendron wood').s0+6,14.6),RV('D2',G.sec('River in the pines').s0+4,G.sec('Way back up').s0+4,14.6)];
 const rq={d:1e9,y:0,t:0};G.riverAt=(x,z)=>{rq.d=1e9;for(const r of G.rivers){if(x<r.b[0]-46||x>r.b[1]+46||z<r.b[2]-46||z>r.b[3]+46)continue;for(let i=0;i<r.n;i++){const v=r.p[i],d=(x-v[0])**2+(z-v[2])**2;if(d<rq.d){rq.d=d;rq.y=v[1];rq.t=Math.min(i,r.n-1-i)}}}rq.d=Math.sqrt(rq.d);return rq};
 /* is this spot dry land, away from falls and rivers? */
-G.free=(x,z)=>{if(G.riverAt(x,z).d<9)return false;for(const f of G.falls){const dx=x-f.x,dz=z-f.z,a=dx*Math.sin(f.h)-dz*Math.cos(f.h),u=(dx*Math.cos(f.h)+dz*Math.sin(f.h))*f.side;if(Math.abs(a)<6.5&&u>-40&&u<20)return false}return true};
+G.free=(x,z)=>{if(G.onRail&&G.onRail(x,z,2.5))return false;if(G.riverAt(x,z).d<9)return false;for(const f of G.falls){const dx=x-f.x,dz=z-f.z,a=dx*Math.sin(f.h)-dz*Math.cos(f.h),u=(dx*Math.cos(f.h)+dz*Math.sin(f.h))*f.side;if(Math.abs(a)<6.5&&u>-40&&u<20)return false}return true};
 /* how broken the road is: washed out at every ford, and a few rough patches between */
 const rough=[['Tonglu fork',14],['Way back up',40],['Cloud descent',50],['Hairpin 3',4],['Prayer flag pass',60]].map(([n,o])=>G.sec(n).s0+o);
 G.broken=s=>{let b=0;for(const f of G.falls)b=Math.max(b,sst(15,6,Math.abs(s-f.s)));for(const r of rough)b=Math.max(b,.85*sst(11,5,Math.abs(s-r)));return b};
@@ -108,7 +108,7 @@ G.H=(x,z,far)=>{
  if(D>6){const c=7.5,qx=x/c+noise(x*.03,z*.03)*.6,qz=z/c+noise(z*.03,x*.03)*.6,i=Math.floor(qx),j=Math.floor(qz),fx=sst(.7,1,qx-i),fz=sst(.7,1,qz-j),R=(a,b)=>noise(a*3.17,b*2.71);
   h+=sst(6,12,D)*sst(.5,1.1,steep)*4.6*mix(mix(R(i,j),R(i+1,j),fx),mix(R(i,j+1),R(i+1,j+1),fx),fz)}
  if(D>5.5)h=terr(h,x,z,sst(5.5,11,D)*sst(.35,.9,steep)*.92);
- if(D>5)h=water(h,x,z,D);
+ if(D>5)h=water(h,x,z,D);if(G.railH&&D>4.7)h=G.railH(x,z,h,D);
  G.H.D=D;G.H.steep=steep;G.H.s=n.s;G.H.u=n.u;
  return mix(mix(ny,hy,sst(3.6,5.4,D))-.4,h,sst(4.7,7.8,D))};
 
