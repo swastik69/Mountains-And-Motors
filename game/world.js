@@ -6,67 +6,61 @@ let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967
 const noise=createNoise2D(rnd);
 Object.assign(G,{clamp,mix,sst,rnd,noise});
 
-/* Each section: l length m, t total turn in degrees (+ right), g grade % (+ up),
-   L / R what is on that side: up = rock wall, drop = abyss, meadow, wood.  jump = kicker at the end */
-const S=[
- {l:90, t:0,   g:-2, L:'meadow',R:'meadow',name:'Tonglu top'},
- {l:80, t:35,  g:-9, L:'up',    R:'drop'},
- {l:110,t:-55, g:-17,L:'up',    R:'drop',name:'First steep'},
- {l:50, t:0,   g:3,  L:'wood',  R:'meadow'},
- {l:80, t:15,  g:15, L:'meadow',R:'up',name:'The climb'},
- {l:70, t:0,   g:-14,L:'drop',  R:'drop',jump:1,name:'Knife ridge'},
- {l:70, t:60,  g:-8, L:'up',    R:'drop'},
- {l:62, t:150, g:-7, L:'up',    R:'drop',name:'Hairpin one'},
- {l:85, t:0,   g:-13,L:'up',    R:'wood'},
- {l:62, t:-160,g:-7, L:'drop',  R:'up',name:'Hairpin two'},
- {l:120,t:20,  g:-19,L:'drop',  R:'up',name:'Long drop'},
- {l:60, t:-25, g:8,  L:'drop',  R:'up'},
- {l:80, t:10,  g:19, L:'drop',  R:'up',name:'Steep wall'},
- {l:60, t:0,   g:-5, L:'meadow',R:'meadow',jump:1,name:'Prayer flag pass'},
- {l:100,t:-60, g:-15,L:'drop',  R:'wood'},
- {l:90, t:70,  g:-6, L:'wood',  R:'wood',name:'Rhododendron wood'},
- {l:50, t:-20, g:12, L:'wood',  R:'wood',jump:1},
- {l:110,t:30,  g:-16,L:'up',    R:'drop'},
- {l:75, t:-90, g:-8, L:'up',    R:'drop'},
- {l:90, t:40,  g:9,  L:'drop',  R:'drop',name:'Cloud ridge'},
- {l:70, t:0,   g:16, L:'drop',  R:'drop'},
- {l:110,t:-20, g:-20,L:'drop',  R:'up',jump:1,name:'Big descent'},
- {l:90, t:55,  g:-10,L:'wood',  R:'meadow'},
- {l:130,t:-15, g:-3, L:'meadow',R:'meadow',name:'Tumling village'}];
-const PROF={up:[1.35,.3],drop:[-1.7,-1.05],meadow:[-.1,-.42],wood:[.22,.35]};
+/* THE ROAD NETWORK. Each road is a list of points [x, z, height, left side, right side, place name].
+   Sides: up = rock wall, drop = abyss, meadow, wood, tea = tea garden, village.
+   All roads leave and enter a junction heading straight up the map, so they join smoothly. */
+const PROF={up:[1.35,.3],drop:[-1.7,-1.05],meadow:[-.08,-.4],wood:[.2,.33],tea:[.34,.42],village:[-.02,-.25]};
+const ROADS=G.roads=[
+ {id:'A',name:'Tonglu road',next:['U1','D1'],p:[[0,0,0,'meadow','meadow','Tonglu top'],[0,-60,-1,'up','drop'],[34,-130,-7,'up','drop','First steep'],[50,-200,-17,'up','drop'],[10,-270,-22,'wood','meadow'],[-28,-335,-17,'wood','drop'],[-6,-395,-14,'meadow','meadow','Tonglu fork'],[0,-425,-15,'meadow','meadow'],[0,-450,-16]]},
+ {id:'U1',name:'Ridge Pass',dir:'up',side:-1,next:['B'],p:[[0,-450,-16,'wood','meadow'],[0,-464,-16.3,'wood','meadow'],[-22,-495,-14,'up','drop'],[-70,-540,-4,'up','drop','The climb'],[-125,-592,9,'up','drop'],[-122,-660,22,'up','drop'],[-168,-722,33,'drop','drop','Ridge Pass'],[-186,-800,38,'drop','drop'],[-150,-880,29,'up','drop','Big descent'],[-90,-932,14,'wood','drop'],[-38,-988,-9,'wood','drop'],[-6,-1042,-18.6,'meadow','meadow'],[0,-1075,-19.5,'meadow','meadow'],[0,-1100,-20]]},
+ {id:'D1',name:'Tea Valley',dir:'down',side:1,next:['B'],p:[[0,-450,-16,'meadow','wood'],[0,-464,-16.3,'meadow','wood'],[22,-495,-19,'up','drop'],[75,-537,-28,'up','drop','Long drop'],[130,-584,-41,'up','tea'],[142,-652,-52,'tea','tea','Tea Valley'],[178,-722,-59,'tea','village'],[172,-800,-62,'village','village','Tea Valley village'],[122,-862,-60,'tea','tea'],[108,-930,-50,'wood','wood','Rhododendron wood'],[58,-988,-32,'wood','wood'],[10,-1042,-21.2,'meadow','meadow'],[0,-1075,-20,'meadow','meadow'],[0,-1100,-20]]},
+ {id:'B',name:'Chitrey road',next:['U2','D2'],p:[[0,-1100,-20,'meadow','meadow','Prayer flag pass'],[0,-1125,-20.5,'meadow','up'],[-36,-1190,-24,'drop','up'],[-48,-1262,-33,'drop','up','Steep wall'],[0,-1330,-40,'wood','wood'],[12,-1400,-36,'wood','meadow','Chitrey fork'],[0,-1455,-34,'meadow','meadow'],[0,-1480,-34]]},
+ {id:'U2',name:'Kanchenjunga View',dir:'up',side:1,next:['C'],p:[[0,-1480,-34,'meadow','wood'],[0,-1494,-34,'meadow','wood'],[24,-1525,-31,'drop','up'],[80,-1562,-20,'drop','up','Stone stairs'],[148,-1594,-6,'drop','up'],[164,-1662,6,'drop','up'],[122,-1724,18,'drop','up'],[140,-1792,28,'drop','drop','Kanchenjunga View'],[172,-1862,30,'drop','drop'],[140,-1940,18,'drop','up','Cloud descent'],[85,-1992,2,'drop','up'],[42,-2048,-19,'drop','wood'],[6,-2102,-27.4,'meadow','meadow'],[0,-2135,-28,'meadow','meadow'],[0,-2160,-28]]},
+ {id:'D2',name:'Pine Forest',dir:'down',side:-1,next:['C'],p:[[0,-1480,-34,'wood','meadow'],[0,-1494,-34.2,'wood','meadow'],[-24,-1525,-38,'drop','up'],[-75,-1562,-47,'drop','up','Into the pines'],[-135,-1594,-59,'wood','wood'],[-158,-1662,-69,'wood','wood','Pine Forest'],[-130,-1732,-75,'wood','wood'],[-162,-1802,-77,'village','wood','Woodcutters hamlet'],[-156,-1882,-75,'wood','wood'],[-110,-1950,-65,'wood','up','Way back up'],[-68,-2012,-51,'drop','up'],[-28,-2072,-34,'meadow','wood'],[-4,-2116,-28.8,'meadow','meadow'],[0,-2135,-28.4,'meadow','meadow'],[0,-2160,-28]]},
+ {id:'C',name:'Tumling road',next:[],p:[[0,-2160,-28,'meadow','meadow'],[0,-2185,-28.6,'up','drop'],[40,-2252,-35,'up','drop','Last bend'],[28,-2332,-43,'wood','meadow'],[-10,-2392,-46,'village','village','Tumling'],[0,-2460,-45,'village','village'],[0,-2545,-45]]}];
+const DS=2,X=[],Y=[],Z=[],HH=[],rid=[],secOf=[],la=[],lb=[],ra=[],rb=[];G.sections=[];
+ROADS.forEach((r,ri)=>{r.i=ri;r.by={};const q=r.p,e=q.length-1,c=new THREE.CatmullRomCurve3(q.map(v=>new THREE.Vector3(v[0],0,v[1])),false,'centripetal');
+ /* add a straight phantom before and after so tangents at junctions match */
+ c.points.unshift(new THREE.Vector3(q[0][0],0,q[0][1]+25));c.points.push(new THREE.Vector3(q[e][0],0,q[e][1]-25));c.arcLengthDivisions=1600;
+ const m=c.points.length-1,L=c.getLengths(1600),T=L[1600],arc=t=>{const f=t*1600,k=Math.min(1599,f|0);return L[k]+(L[k+1]-L[k])*(f-k)},cs=q.map((_,k)=>arc((k+1)/m)),a0=cs[0],len=cs[e]-a0,n=Math.round(len/DS)+1;
+ r.i0=X.length;r.i1=r.i0+n-1;r.s0=r.i0*DS;r.s1=r.i1*DS;r.len=(n-1)*DS;
+ const yy=[],sg=[],W=[[],[],[],[]];
+ for(let k=0;k<n;k++){const a=a0+len*k/(n-1),v=c.getPointAt(a/T);X.push(v.x);Z.push(v.z);rid.push(ri);let g=0;while(g<e-1&&a>=cs[g+1])g++;yy.push(mix(q[g][2],q[g+1][2],(a-cs[g])/(cs[g+1]-cs[g])));sg.push(g);const l=PROF[q[g][3]],R=PROF[q[g][4]];W[0].push(l[0]);W[1].push(l[1]);W[2].push(R[0]);W[3].push(R[1])}
+ const bl=(A,rr,p)=>{for(;p--;){const b=A.slice();for(let k=0;k<n;k++){let t=0,w=0;for(let o=-rr;o<=rr;o++){const j=clamp(k+o,0,n-1);t+=b[j];w++}A[k]=t/w}}return A};
+ const ya=yy[0],yb=yy[n-1];bl(yy,9,3);const d0=ya-yy[0],d1=yb-yy[n-1];for(let k=0;k<n;k++){const w0=sst(26,0,k),w1=sst(26,0,n-1-k);yy[k]+=d0*w0+d1*w1+Math.sin(k*.21)*.1*(1-w0)*(1-w1)}
+ Y.push(...yy);W.forEach(w=>bl(w,7,2));la.push(...W[0]);lb.push(...W[1]);ra.push(...W[2]);rb.push(...W[3]);
+ q.slice(0,e).forEach((v,g)=>{const o={L:v[3],R:v[4],name:v[5],road:r,s0:0};G.sections.push(o);const k=sg.indexOf(g);if(k>=0){o.s0=r.s0+k*DS;const l=sg.lastIndexOf(g);o.l=(l-k+1)*DS;for(let z=k;z<=l;z++)secOf[r.i0+z]=o}});
+ for(let k=0;k<n;k++){const a=r.i0+Math.max(0,k-1),b=r.i0+Math.min(n-1,k+1);HH.push(Math.atan2(X[b]-X[a],-(Z[b]-Z[a])))}});
+/* where two branches still share the tarmac they must share the height too */
+for(const[a,b]of[['U1','D1'],['U2','D2']]){const p=ROADS.find(r=>r.id===a),q=ROADS.find(r=>r.id===b),old=Y.slice();for(const[r,o]of[[p,q],[q,p]])for(let i=r.i0;i<=r.i1;i++){let m=1e9,k=0;for(let j=o.i0;j<=o.i1;j++){const d=Math.hypot(X[i]-X[j],Z[i]-Z[j]);if(d<m){m=d;k=j}}if(m<20)Y[i]=mix((old[i]+old[k])/2,old[i],sst(9.5,20,m))}}
+ROADS.forEach(r=>{r.nx=r.next.map(id=>ROADS.find(q=>q.id===id))});
+G.road=id=>ROADS.find(r=>r.id===id);G.sec=n=>G.sections.find(q=>q.name===n);
+const N=X.length,P=G.path={x:Float32Array.from(X),y:Float32Array.from(Y),z:Float32Array.from(Z),h:Float32Array.from(HH),rid,N,DS},raw={la,lb,ra,rb};
+/* two soft humps that make the bike light for a moment */
+G.jumps=[G.sec('Big descent').s0+18,G.sec('Way back up').s0-30];
+for(const c of G.jumps)for(let i=0;i<N;i++){const d=i*DS-c;if(d>-16&&d<=0)P.y[i]+=1.05*Math.pow((d+16)/16,1.8);else if(d>0&&d<7)P.y[i]+=1.05*(1-d/7)*(1-d/7)}
 
-const DS=2,N=Math.round(S.reduce((a,b)=>a+b.l,0)/DS)+1;
-const raw={k:[],g:[],la:[],lb:[],ra:[],rb:[],sec:[]};
-G.sections=[];let acc=0;
-S.forEach((q,i)=>{q.s0=acc;acc+=q.l;G.sections.push(q)});
-G.LEN=acc;
-for(let i=0;i<N;i++){const s=Math.min(i*DS,acc-.01),j=S.findIndex(q=>s<q.s0+q.l),q=S[j];
- raw.sec[i]=j;raw.k[i]=q.t*Math.PI/180/q.l;raw.g[i]=q.g/100;
- [raw.la[i],raw.lb[i]]=PROF[q.L];[raw.ra[i],raw.rb[i]]=PROF[q.R]}
-const blur=(a,r)=>{for(let p=0;p<2;p++){const b=a.slice();for(let i=0;i<N;i++){let t=0,n=0;for(let k=-r;k<=r;k++){const j=clamp(i+k,0,N-1);t+=b[j];n++}a[i]=t/n}}return a};
-blur(raw.k,5);blur(raw.g,4);for(const k of['la','lb','ra','rb'])blur(raw[k],6);
-const P=G.path={x:new Float32Array(N),y:new Float32Array(N),z:new Float32Array(N),h:new Float32Array(N),N,DS};
-{let x=0,y=0,z=0,h=0;for(let i=0;i<N;i++){P.x[i]=x;P.y[i]=y;P.z[i]=z;P.h[i]=h;h+=raw.k[i]*DS;x+=Math.sin(h)*DS;z-=Math.cos(h)*DS;y+=raw.g[i]*DS}}
-/* kickers: a smooth dirt ramp that ends in a lip, so the bike leaves the ground */
-G.jumps=[];
-S.forEach(q=>{if(!q.jump)return;const c=q.s0+Math.min(22,q.l*.35);G.jumps.push(c);
- for(let i=0;i<N;i++){const d=i*DS-c;if(d>-14&&d<=0)P.y[i]+=1.7*Math.pow((d+14)/14,1.9);else if(d>0&&d<5)P.y[i]+=1.7*(1-d/5)*(1-d/5)}});
-/* small swells so no straight is dead flat */
-for(let i=0;i<N;i++)P.y[i]+=Math.sin(i*DS*.11)*.12+Math.sin(i*DS*.043+1)*.5;
+G.at=s=>{const f=clamp(s/DS,0,N-1.001);let i=f|0,t=f-i;if(rid[i]!==rid[i+1])t=0;const k=t?i+1:i;return{x:mix(P.x[i],P.x[k],t),y:mix(P.y[i],P.y[k],t),z:mix(P.z[i],P.z[k],t),h:mix(P.h[i],P.h[k],t),i}};
+G.secAt=s=>secOf[clamp(Math.round(s/DS),0,N-1)];
+/* the player's chosen way: which branch each fork uses */
+G.pick={A:'U1',B:'U2'};
+G.nextRoad=r=>r.nx.length>1?G.road(G.pick[r.id]):r.nx[0];
+G.ahead=(r,s,d)=>{s+=d;while(s>r.s1){const n=G.nextRoad(r);if(!n){s=r.s1;break}s=n.s0+(s-r.s1);r=n}return Object.assign(G.at(s),{road:r,s})};
+G.route=()=>{const o=[];let r=ROADS[0];while(r){o.push(r);r=G.nextRoad(r)}return o};
+/* follow one road only (so a neighbouring branch never grabs the bike) */
+const tk={};G.track=(r,s,x,z)=>{const c=clamp(Math.round(s/DS),r.i0,r.i1),a=Math.max(r.i0,c-14),e=Math.min(r.i1,c+18);let b=1e12,bi=c;for(let i=a;i<=e;i++){const dx=x-P.x[i],dz=z-P.z[i],d=dx*dx+dz*dz;if(d<b){b=d;bi=i}}
+ const h=P.h[bi],dx=x-P.x[bi],dz=z-P.z[bi],al=dx*Math.sin(h)-dz*Math.cos(h);tk.u=dx*Math.cos(h)+dz*Math.sin(h);tk.d=Math.abs(tk.u);tk.s=clamp(bi*DS+clamp(al,-DS,DS),r.s0,r.s1);tk.y=G.at(tk.s).y;tk.end=bi===r.i1&&al>-.5;return tk};
 
-G.at=s=>{const f=clamp(s/DS,0,N-1.001),i=f|0,t=f-i;return{x:mix(P.x[i],P.x[i+1],t),y:mix(P.y[i],P.y[i+1],t),z:mix(P.z[i],P.z[i+1],t),h:mix(P.h[i],P.h[i+1],t),i}};
-G.secAt=s=>S[raw.sec[clamp(Math.round(s/DS),0,N-1)]];
 /* spatial hash of road samples */
 const HC=24,hash=new Map(),hk=(a,b)=>a*4096+b;
 for(let i=0;i<N;i++){const k=hk(Math.floor(P.x[i]/HC),Math.floor(P.z[i]/HC));(hash.get(k)||hash.set(k,[]).get(k)).push(i)}
-const near=(x,z,r)=>{const o=[],a=Math.floor(x/HC),b=Math.floor(z/HC),c=Math.ceil(r/HC);for(let i=-c;i<=c;i++)for(let j=-c;j<=c;j++){const l=hash.get(hk(a+i,b+j));if(l)o.push(...l)}return o};
-const all=[];for(let i=0;i<N;i+=6)all.push(i);
-/* closest point on the road: distance, side, arc length, height */
+const near=(x,z,r)=>{const o=[],a=Math.floor(x/HC),b=Math.floor(z/HC),c=Math.ceil(r/HC);for(let i=-c;i<=c;i++)for(let j=-c;j<=c;j++){const l=hash.get(hk(a+i,b+j));if(l)for(const v of l)o.push(v)}return o};
+const all=[];for(let i=0;i<N;i+=8)all.push(i);
 const nr={d:0,u:0,s:0,y:0,i:0};
-G.nearest=(x,z,list)=>{let b=1e12,bi=0;for(const i of list||near(x,z,72)){const dx=x-P.x[i],dz=z-P.z[i],d=dx*dx+dz*dz;if(d<b){b=d;bi=i}}
+G.nearest=(x,z,list)=>{let b=1e12,bi=0;for(const i of list||near(x,z,24)){const dx=x-P.x[i],dz=z-P.z[i],d=dx*dx+dz*dz;if(d<b){b=d;bi=i}}
  if(b===1e12)return G.nearest(x,z,all);
- const h=P.h[bi],fx=Math.sin(h),fz=-Math.cos(h),dx=x-P.x[bi],dz=z-P.z[bi],al=clamp(dx*fx+dz*fz,-DS,DS),j=clamp(bi+(al>0?1:-1),0,N-1);
- nr.u=dx*Math.cos(h)+dz*Math.sin(h);nr.d=(bi===0||bi===N-1)?Math.sqrt(b):Math.abs(nr.u);if(Math.sqrt(b)>nr.d+DS*2)nr.d=Math.sqrt(b);
+ const h=P.h[bi],fx=Math.sin(h),fz=-Math.cos(h),dx=x-P.x[bi],dz=z-P.z[bi],al=clamp(dx*fx+dz*fz,-DS,DS);let j=clamp(bi+(al>0?1:-1),0,N-1);if(rid[j]!==rid[bi])j=bi;
+ nr.u=dx*Math.cos(h)+dz*Math.sin(h);nr.d=Math.abs(nr.u);if(Math.sqrt(b)>nr.d+DS*1.6)nr.d=Math.sqrt(b);
  nr.s=bi*DS+al;nr.y=mix(P.y[bi],P.y[j],Math.abs(al)/DS);nr.i=bi;return nr};
 
 const prof=(a,b,e)=>{ /* height against distance from the road edge */
@@ -78,10 +72,10 @@ const terr=(h,x,z,k)=>{const st=4.6,o=noise(x*.018,z*.018)*2.6,q=(h+o)/st,f=Math
 /* ground height anywhere */
 G.H=(x,z,far)=>{
  let list=far?all:near(x,z,72);if(!list.length)list=all;const n=G.nearest(x,z,far?all:list);const D=n.d,ny=n.y;
- let w=0,h=0,steep=0;
+ let w=0,h=0,steep=0,hy=0;
  for(const i of list){const dx=x-P.x[i],dz=z-P.z[i],d2=dx*dx+dz*dz+1,wi=1/(d2*d2*d2),d=Math.sqrt(d2),hh=P.h[i],r=dx*Math.cos(hh)+dz*Math.sin(hh)>0;
-  const a=r?raw.ra[i]:raw.la[i],b=r?raw.rb[i]:raw.lb[i];w+=wi;h+=wi*(P.y[i]+prof(a,b,d-4.6));steep+=wi*Math.abs(a)}
- h/=w;steep/=w;
+  const a=r?raw.ra[i]:raw.la[i],b=r?raw.rb[i]:raw.lb[i];w+=wi;h+=wi*(P.y[i]+prof(a,b,d-5.2));hy+=wi*P.y[i];steep+=wi*Math.abs(a)}
+ h/=w;steep/=w;hy/=w;
  const out=sst(5,22,D);
  h+=out*(noise(x*.021,z*.021)*3.2+noise(x*.06+9,z*.06)*1.1)+sst(40,160,D)*noise(x*.006,z*.006)*26;
  /* buttresses: chunky blocks pushed out of steep walls */
@@ -89,7 +83,7 @@ G.H=(x,z,far)=>{
   h+=sst(6,12,D)*sst(.5,1.1,steep)*4.6*mix(mix(R(i,j),R(i+1,j),fx),mix(R(i,j+1),R(i+1,j+1),fx),fz)}
  if(D>5.5)h=terr(h,x,z,sst(5.5,11,D)*sst(.35,.9,steep)*.92);
  G.H.D=D;G.H.steep=steep;G.H.s=n.s;G.H.u=n.u;
- return mix(ny-.4,h,sst(4.1,7.2,D))};
+ return mix(mix(ny,hy,sst(3.6,5.4,D))-.4,h,sst(4.7,7.8,D))};
 
 /* ---------- meshes: smooth surfaces, painted per pixel by G.ground (see scenery.js) ---------- */
 const mesh=(p,nr,t,ix,mat)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));if(t)g.setAttribute('aT',new THREE.Float32BufferAttribute(t,2));g.setIndex(ix);return new THREE.Mesh(g,mat)};
@@ -99,7 +93,7 @@ const gridN=(V,w,h)=>{const N=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],
  return N.map(n=>{const l=Math.hypot(...n)||1;return[n[0]/l,n[1]/l,n[2]/l]})};
 G.gridN=gridN;G.gridMesh=mesh;
 G.buildTerrain=async(scene,tick)=>{
- const T=60,CE=2.5,n=T/CE,W=n+3,tiles=new Set();
+ const T=60,CE=3,n=T/CE,W=n+3,tiles=new Set();
  for(let i=0;i<N;i+=4)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)tiles.add(Math.floor((P.x[i]+a*62)/T)+','+Math.floor((P.z[i]+b*62)/T));
  G.col=[];let q=0;const pr=Math.imul;
  const jit=(i,j)=>{let h=pr(i,374761393)+pr(j,668265263);h=pr(h^(h>>>13),1274126177);return[((h&1023)/1023-.5),(((h>>>10)&1023)/1023-.5)]};
@@ -118,10 +112,10 @@ G.buildTerrain=async(scene,tick)=>{
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const A=j*(nx+1)+i,B=A+1,E=A+nx+1,F=E+1;if(Math.min(V[A][3],V[B][3],V[E][3],V[F][3])<46)continue;ix.push(A,E,B,B,E,F)}
  scene.add(mesh(V.flatMap(v=>[v[0],v[1],v[2]]),gridN(V,nx+1,nz+1).flat(),V.flatMap(()=>[99,.5]),ix,G.ground));G.farV=V}
  /* road ribbon: aT.x carries the distance from the centre line, so the shader can paint tracks and verges */
- {const U=[-5.2,-4.1,-3.05,-1.9,-.95,0,.95,1.9,3.05,4.1,5.2],Y=[-.8,-.16,-.02,.0,-.05,.05,-.05,.0,-.02,-.16,-.8],K=U.length,V=[],TT=[];
- for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);U.forEach((u,k)=>{V.push([P.x[i]+cx*u,P.y[i]+Y[k]+(k&&k<K-1?noise(i*.4,k*3)*.025:0),P.z[i]+sx*u]);TT.push(Math.abs(u),0)})}
- const NN=[];{const M=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],B=V[b],C=V[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){M[k][0]+=x;M[k][1]+=y;M[k][2]+=z}};for(let i=0;i<N-1;i++)for(let k=0;k<K-1;k++){const a=i*K+k;f(a,a+1,a+K);f(a+1,a+K+1,a+K)}for(const m of M){const l=Math.hypot(...m)||1;NN.push(m[0]/l,m[1]/l,m[2]/l)}}
- for(let q0=0;q0<N-1;q0+=60){const e=Math.min(q0+60,N-1),ix=[],cv=[];for(let i=0;i<e-q0;i++)for(let k=0;k<K-1;k++){const a=i*K+k,t=[a,a+1,a+K,a+1,a+K+1,a+K];ix.push(...t);for(const o of t)cv.push(...V[q0*K+o])}
+ {const U=[-5.8,-4.6,-3.55,-2.2,-1.1,0,1.1,2.2,3.55,4.6,5.8],Y=[-.8,-.16,-.02,.0,-.05,.05,-.05,.0,-.02,-.16,-.8],K=U.length,V=[],TT=[];
+ for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),sx=Math.sin(h);U.forEach((u,k)=>{const vx=P.x[i]+cx*u,vz=P.z[i]+sx*u;V.push([vx,P.y[i]+Y[k]+(k&&k<K-1?noise(i*.4,k*3)*.025:0),vz]);TT.push(Math.min(Math.abs(u),G.nearest(vx,vz).d),0)})}
+ const NN=[];{const M=V.map(()=>[0,0,0]);const f=(a,b,c)=>{const A=V[a],B=V[b],C=V[c],ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){M[k][0]+=x;M[k][1]+=y;M[k][2]+=z}};for(let i=0;i<N-1;i++)if(rid[i]===rid[i+1])for(let k=0;k<K-1;k++){const a=i*K+k;f(a,a+1,a+K);f(a+1,a+K+1,a+K)}for(const m of M){const l=Math.hypot(...m)||1;NN.push(m[0]/l,m[1]/l,m[2]/l)}}
+ for(const r of ROADS)for(let q0=r.i0;q0<r.i1;q0+=60){const e=Math.min(q0+60,r.i1),ix=[],cv=[];for(let i=0;i<e-q0;i++)for(let k=0;k<K-1;k++){const a=i*K+k,t=[a,a+1,a+K,a+1,a+K+1,a+K];ix.push(...t);for(const o of t)cv.push(...V[q0*K+o])}
   const m=mesh(V.slice(q0*K,(e+1)*K).flat(),NN.slice(q0*K*3,(e+1)*K*3),TT.slice(q0*K*2,(e+1)*K*2),ix,G.ground);m.receiveShadow=true;scene.add(m);G.col.push(new Float32Array(cv))}}
 };
 }

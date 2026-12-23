@@ -60,13 +60,25 @@ G.buildBike=(scene)=>{
   /* bars, grips, mirrors, levers */
   K.tube([-.17,.2,.06],[.17,.2,.06],.017,DK),...mirror(s=>K.tube([s*.17,.2,.06],[s*.41,.24,.15],.017,DK)),...mirror(s=>K.tube([s*.31,.225,.112],[s*.44,.245,.162],.026,'#5b4038',7)),...mirror(s=>K.tube([s*.04,.11,.02],[s*.04,.2,.06],.02,DK)),
   ...mirror(s=>K.tube([s*.27,.22,.09],[s*.33,.42,.05],.009,DK,4)),...mirror(s=>K.mv(L([[-.018,0,.045,.075,.8],[.012,0,.04,.068,.8]],DK),s*.34,.44,.05)),
+  ...mirror(s=>K.mv(K.paint(new THREE.SphereGeometry(1,20,12),'#a9dcf7',0,.25,3),s*.34,.44,.083,0,0,0,[.066,.036,.008])),
   /* round headlight, screen, beak */
   K.mv(K.paint(new THREE.CylinderGeometry(.135,.09,.13,20),DK),0,.06,-.13,-Math.PI/2),K.mv(K.paint(new THREE.CylinderGeometry(.115,.115,.03,20),'#fff3c4',.02),0,.06,-.195,-Math.PI/2),
   ...mirror(s=>K.cyl(.035,.03,.04,6,'#ff9a3c',s*.2,.02,-.1,-Math.PI/2)),...mirror(s=>K.tube([s*.1,.03,-.07],[s*.18,.02,-.09],.01,DK,4)),
-  K.box(.17,.1,.05,DK,0,.27,-.0,-.5)];
+  K.box(.05,.1,.05,DK,0,.23,.02)];
  mesh(K.join(fg),B.fork);
  {const p=[],w=[[.12,.12,-.17],[.15,.27,-.13],[.12,.43,-.03]];for(let i=0;i<2;i++){const a=w[i],b=w[i+1],c0=[0,a[1],a[2]-.045],c1=[0,b[1],b[2]-.045];for(const s of[1,-1]){const A=[a[0]*s,a[1],a[2]],B1=[b[0]*s,b[1],b[2]];p.push(...A,...B1,...c0,...c0,...B1,...c1)}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const m=new THREE.Mesh(K.paint(g,'#bfe6f0',.05),new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.5,roughness:.08}));B.fork.add(m)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const m=new THREE.Mesh(K.paint(g,'#bfe6f0',.05),new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.5,roughness:.08}));B.fork.add(m);B.screen=m}
+ /* speedometer: live round dial in a chrome bezel, tilted to the rider's eyes */
+ {const D=B.dash=new THREE.Group();D.position.set(0,.315,.035);D.rotation.x=-.62;D.scale.setScalar(1.12);B.fork.add(D);
+  mesh(K.join([K.mv(K.paint(new THREE.CylinderGeometry(.108,.085,.075,28),'#4a4463',0,.05,1),0,0,-.04,Math.PI/2),K.mv(K.paint(new THREE.TorusGeometry(.104,.0125,10,40),'#d9d5e6',0,0,3),0,0,.002),...mirror(s=>K.mv(K.paint(new THREE.CylinderGeometry(.011,.011,.02,10),s>0?'#62f08a':'#ffb81f',0,0),s*.135,-.05,0,Math.PI/2)),K.box(.32,.045,.03,'#4a4463',0,-.05,-.02)]),D);
+  const c=document.createElement('canvas');c.width=c.height=320;const g=c.getContext('2d'),tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;const f=new THREE.Mesh(new THREE.CircleGeometry(.1,40),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));f.position.z=.004;D.add(f);
+  let lk='';B.dial=(v,gear,arrow,dist)=>{const key=[v.toFixed(0),gear,arrow,dist].join();if(key===lk)return;lk=key;g.setTransform(1,0,0,1,160,160);g.fillStyle='#191430';g.beginPath();g.arc(0,0,160,0,7);g.fill();
+   const A=k=>Math.PI*.78+k/100*Math.PI*1.44;g.lineCap='round';g.lineWidth=15;g.strokeStyle='#3a3264';g.beginPath();g.arc(0,0,134,A(0),A(100));g.stroke();g.strokeStyle=v>65?'#ff5a3c':'#ffb81f';g.beginPath();g.arc(0,0,134,A(0),A(Math.max(.5,Math.min(100,v))));g.stroke();
+   g.fillStyle='#cfc6ff';g.font="700 25px 'Baloo 2',system-ui,sans-serif";g.textAlign='center';g.textBaseline='middle';for(let k=0;k<=100;k+=20)g.fillText(k,Math.cos(A(k))*101,Math.sin(A(k))*101);
+   g.fillStyle='#fff';g.font="800 100px 'Baloo 2',system-ui,sans-serif";g.fillText(v.toFixed(0),0,-2);g.font="600 25px 'Baloo 2',system-ui,sans-serif";g.fillStyle='#cfc6ff';g.fillText('km/h',0,58);g.fillStyle='#62f08a';g.font="800 30px 'Baloo 2',system-ui,sans-serif";g.fillText(gear,0,112);
+   const an=A(Math.min(100,v));g.strokeStyle='#ff5a3c';g.lineWidth=9;g.beginPath();g.moveTo(Math.cos(an)*116,Math.sin(an)*116);g.lineTo(Math.cos(an)*150,Math.sin(an)*150);g.stroke();tx.needsUpdate=true}}
+ /* tank details you look at all day: chrome filler cap, stripe, knee pads */
+ mesh(K.join([K.mv(K.paint(new THREE.CylinderGeometry(.05,.055,.022,24),'#d9d5e6',0,.05,1),0,1.163,-.2,.0),K.mv(K.paint(new THREE.TorusGeometry(.052,.007,8,28),'#d9d5e6',0,0,3),0,1.172,-.2,Math.PI/2),K.mv(K.paint(new THREE.CylinderGeometry(.013,.013,.012,12),'#4a4463',0,0,1),0,1.178,-.2)]),B.body);
  /* front mudguard moves with the wheel */
  mesh(K.mv(L([[-.34,.2,.012,.07,.9],[-.2,.3,.016,.085,.9],[0,.365,.018,.09,.9],[.2,.31,.016,.085,.9],[.33,.18,.012,.07,.9]],Y),0,FW-head.y+.05,fz-head.z,.1),B.fork);
  B.fw=mesh(wheel(FW,.088),B.fork);B.fw.position.set(0,FW-head.y,fz-head.z);B.rw=mesh(wheel(RW,.1),B.body);B.rw.position.set(0,RW,rz);
@@ -80,9 +92,29 @@ G.buildBike=(scene)=>{
   /* backpack */
   K.mv(L([[.06,0,.075,.12,.8],[.12,0,.1,.145,.75],[.36,0,.1,.145,.75],[.44,0,.06,.1,.8]],['#1fb5a6']),0,.09,.2,-Math.PI/2+.33),K.mv(L([[0,0,.05,.09,.8],[.16,0,.05,.09,.8]],['#f7b52c','#eda81f']),0,.17,.29,-Math.PI/2+.33),
   K.cyl(.062,.062,.34,7,CR,0,.6,.1,0,0,Math.PI/2)];
- const S=s=>[s*.215,.44,-.12],E=s=>[s*.36,.27,-.36],H=s=>[s*.385,.225,-.66];
- up.push(...mirror(s=>K.mv(K.paint(new THREE.IcosahedronGeometry(.108,2),JK),...S(s))),...mirror(s=>K.tube(S(s),E(s),.096,JK,9,.078)),...mirror(s=>K.tube(E(s),H(s),.08,JD,9,.066)),...mirror(s=>K.mv(K.paint(new THREE.IcosahedronGeometry(.092,2),GL),...H(s))));
- mesh(K.join(up),B.rider);B.rider.position.set(0,.94,.34);
+ for(const q of mirror(s=>K.mv(K.paint(new THREE.IcosahedronGeometry(.108,2),JK),s*.215,.44,-.12)))up.push(q);
+ B.torso=mesh(K.join(up),B.rider);B.rider.position.set(0,.94,.34);
+ /* arms: upper arm + forearm stretch between shoulder, elbow and hand; the hand is a real glove */
+ const seg=(r0,r1,c,cuff)=>{const g=[K.tube([0,0,0],[0,1,0],r0,c,12,r1)];if(cuff)g.push(K.mv(K.paint(new THREE.CylinderGeometry(r1*1.28,r1*1.2,.1,16),CR,0,.05),0,.95,0));return K.join(g)};
+ const GV='#fff0d6',KN='#1fb5a6',PALM='#6b4433';
+ const cap=(a,b,r,c)=>K.tube(a,b,r,c,10);
+ /* gripping hand: origin on the grip, bar along x, wrist towards +z */
+ const fist=s=>{const a=[K.mv(K.paint(new RoundedBoxGeometry(.105,.058,.1,3,.026),GV,0,.1,3),0,.022,.035,-.25),K.mv(K.paint(new RoundedBoxGeometry(.088,.022,.05,2,.01),KN,0,.05,3),0,.056,.012,-.12)];
+  for(let i=0;i<4;i++){const x=(i-1.5)*.0265;a.push(cap([x,.036,-.008],[x,.014,-.047],.0155,GV),cap([x,.014,-.047],[x,-.024,-.036],.0148,GV),cap([x,-.024,-.036],[x,-.034,-.006],.0135,GV))}
+  a.push(cap([-s*.05,.012,.03],[-s*.066,-.018,-.006],.0175,GV),cap([-s*.066,-.018,-.006],[-s*.045,-.034,-.022],.0155,GV));return K.join(a)};
+ /* open hand for waving: fingers up, palm to the front */
+ const open=s=>{const a=[K.mv(K.paint(new RoundedBoxGeometry(.1,.11,.045,3,.02),GV,0,.08,3),0,.055,0),K.mv(K.paint(new RoundedBoxGeometry(.07,.06,.012,2,.005),KN,0,0,3),0,.06,.024)];
+  for(let i=0;i<4;i++){const x=(i-1.5)*.027,h=[.075,.092,.088,.066][s>0?i:3-i];a.push(cap([x,.1,0],[x*1.35,.1+h,-.008],.0155,GV))}a.push(cap([-s*.045,.04,0],[-s*.098,.085,-.012],.0175,GV));return K.join(a)};
+ B.arms=mirror(s=>{const o={s,up:mesh(seg(.098,.08,JK),B.body),fo:mesh(seg(.07,.05,JK,1),B.body),fist:mesh(fist(s),B.body),open:mesh(open(s),B.body),w:0};o.open.visible=false;return o});
+ B.fp=false;const Up=new V3(0,1,0),v1=new V3(),v2=new V3(),h=new V3(),e2=new V3(),sh=new V3(),qq=new THREE.Quaternion();
+ const span=(m,a,b)=>{v1.subVectors(b,a);const l=v1.length();m.position.copy(a);m.quaternion.setFromUnitVectors(Up,v2.copy(v1).divideScalar(l||1));m.scale.set(1,l,1)};
+ B.poseArms=(wave,t)=>{for(const o of B.arms){const s=o.s,ry=B.fork.rotation.y;h.set(s*.372,.236,.137);h.applyAxisAngle(Up,ry).add(B.fork.position);
+   const w=s<0?wave:0,k=w*w*(3-2*w);o.fist.visible=k<.35;o.open.visible=k>=.35;
+   if(k>0)h.lerp(v2.set(-.35+Math.sin(t*9)*.05*k,1.47,B.fp?-.42:-.3),k);
+   if(B.fp){sh.set(s*.6,.86,.62);e2.set(s*.47,mix(.93,1.0,k),.27)}else{sh.set(s*.215,.44,-.12).applyEuler(B.rider.rotation).add(B.rider.position);e2.addVectors(sh,h).multiplyScalar(.5);e2.x+=s*.1;e2.y-=.1*(1-k*.6)}
+   o.up.visible=!B.fp;if(!B.fp)span(o.up,sh,e2);
+   o.fist.position.copy(h);o.fist.rotation.set(.1,ry-s*.17,-s*.07);o.open.position.copy(h);o.open.rotation.set(-.12,.1,Math.sin(t*9)*.36*k+.1);
+   v2.set(0,k>=.35?-.0:.0,k>=.35?0:.075);v2.applyQuaternion(qq.setFromEuler(o.fist.rotation));v2.add(h);span(o.fo,e2,v2)}};
  B.head=new THREE.Group();B.head.position.set(0,.575,-.2);B.head.scale.setScalar(1.42);B.rider.add(B.head);
  /* face: open helmet, goggles pushed up, big eyes and a proud moustache */
  const SK='#e8a071',HR='#3a2430',ball=(r,c,x,y,z,sc=[1,1,1],rz=0,d=2)=>K.mv(K.paint(new THREE.IcosahedronGeometry(r,d),c,0,.08,3),x,y,z,0,0,rz,sc);
@@ -95,6 +127,7 @@ G.buildBike=(scene)=>{
   ball(.032,'#dd8f61',0,.085,-.172,[1,.9,1]),...mirror(s=>K.tube([s*.006,.048,-.168],[s*.082,.056,-.142],.024,HR,8,.013)),...mirror(s=>ball(.05,SK,s*.15,.1,.0,[.5,1,.8])),
   ...mirror(s=>K.tube([s*.158,.1,.0],[s*.1,.0,-.06],.012,HR,6)),K.tube([-.1,0,-.06],[.1,0,-.06],.012,HR,6)]),B.head);
  B.body.add(B.fork,B.rider);B.lean.add(B.body);B.root.add(B.lean);scene.add(B.root);
+ B.setFP=(on,narrow)=>{B.fp=on;B.torso.visible=B.head.visible=!on;B.screen.visible=!on;B.body.scale.x=on?narrow:1;B.dash.scale.x=1.12*(on?Math.min(1.5,.94/narrow):1)};
  /* rolling dust */
  const n=26,d=B.dust=new THREE.InstancedMesh(K.paint(new THREE.IcosahedronGeometry(1,2),'#f7dcb4',0,.1,3),new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.5,depthWrite:false}),n);d.frustumCulled=false;B.dp=Array.from({length:n},()=>({t:9,x:0,y:0,z:0,vx:0,vy:0,vz:0,s:0}));scene.add(d);
  return B};

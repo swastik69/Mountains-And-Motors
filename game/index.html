@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Ghat Rider</title>
-<meta name="claude:search" content="Ghat Rider is a calm, rounded cartoon 3D motorcycle game set on a Himalayan hill road near Darjeeling. Ride down steep drops, climbs, hairpins and small jumps past prayer flags, villages and Kanchenjunga, in Easy or Rider mode. A colourful toy-like downhill trail game for phone and desktop.">
+<meta name="claude:search" content="Ghat Rider is a calm, rounded cartoon 3D motorcycle game set on a Himalayan hill road near Darjeeling. Ride in first person with tank, speedometer and gloves in view, steer by tilting, choose uphill or downhill roads at forks on a map, and wave to trucks and villagers. A colourful toy-like riding game for phone and desktop.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@ button{font:600 16px/1.1 'Baloo 2',system-ui,sans-serif;color:var(--ink);backgro
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 [hidden]{display:none!important}
 .scr,#hud{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .35s}
-body[data-s=menu] #menu,body[data-s=pause] #pause,body[data-s=end] #end,body[data-s=ride] #hud{opacity:1;visibility:visible}
+body[data-s=menu] #menu,body[data-s=perm] #perm,body[data-s=map] #map,body[data-s=pause] #pause,body[data-s=end] #end,body[data-s=ride] #hud{opacity:1;visibility:visible}
 #menu{display:flex;flex-direction:column;justify-content:space-between;padding:calc(20px + var(--st)) 20px calc(20px + var(--sb))}
 h1{margin:0;font-weight:800;font-size:clamp(52px,15vw,92px);line-height:.86;color:var(--cream);text-shadow:0 4px 0 #b0413a,0 10px 24px #2f2a4a55;letter-spacing:-.02em}
 #menu>p{margin:0}.sub{color:#fff;font-size:18px;font-weight:600;text-shadow:0 1px 8px #2f2a4a99;margin:12px 0 0;max-width:22em}
@@ -43,23 +43,46 @@ dl{display:flex;margin:0 0 14px}dl div{flex:1}dt{font-size:14px}dd{margin:0;font
 /* chunky toy buttons */
 .go,.ctl button,.seg button,#pauseB,.gears button{box-shadow:inset 0 -5px 0 #2f2a4a2e,inset 0 3px 0 #ffffff66,0 3px 0 #2f2a4a40}.go{box-shadow:inset 0 -6px 0 #a92c22,inset 0 3px 0 #ff9a8a,0 4px 0 #2f2a4a40;text-shadow:0 2px 0 #a92c22}.seg button[aria-pressed=true]{background:#2b8fe8;color:#fff;text-shadow:0 1px 0 #1b5f9f}#gas{background:#ffb81f}.ctl button{background:#fff3da}
 #spd,#toast b,.top span{-webkit-text-stroke:5px #2f2a4a;paint-order:stroke fill}
+/* first-person HUD */
+#mini{position:absolute;left:14px;top:calc(14px + var(--st));width:104px;height:122px;padding:0;background:none;box-shadow:none;border-radius:20px}#mini canvas{position:absolute;inset:0 0 auto;width:104px;height:104px;border-radius:50%;border:5px solid #fff3da;box-shadow:0 4px 0 #2f2a4a55}#dist{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:#2b8fe8;color:#fff;border-radius:12px;padding:5px 10px;font-size:15px;white-space:nowrap}
+#pauseB{position:absolute;right:14px;top:calc(14px + var(--st))}
+#toast{top:calc(150px + var(--st))}
+.pedal{position:absolute;bottom:calc(20px + var(--sb));padding:0;width:104px;height:128px;background:none!important;box-shadow:none!important;perspective:340px;touch-action:none}#brake{left:14px;width:104px;height:128px}#gas{right:14px;width:104px;height:128px;font-size:16px}
+.pedal i{position:absolute;inset:0 6px 26px;border-radius:22px;transform-origin:50% 100%;transform:rotateX(26deg);transition:transform .09s;border:4px solid #2f2a4a;background:repeating-linear-gradient(180deg,#0000 0 11px,#0003 11px 15px,#fff4 15px 17px),linear-gradient(180deg,#8ff06a,#35b13a);box-shadow:0 4px 0 #1c7428,0 8px 0 #1c7428,0 12px 0 #145a1e,0 16px 0 #2f2a4a,0 24px 16px #2f2a4a66,inset 0 4px 0 #ffffff88}
+#brake i{background:repeating-linear-gradient(180deg,#0000 0 11px,#0003 11px 15px,#fff4 15px 17px),linear-gradient(180deg,#ff8f78,#e23a2b);box-shadow:0 4px 0 #9c2117,0 8px 0 #9c2117,0 12px 0 #7c1810,0 16px 0 #2f2a4a,0 24px 16px #2f2a4a66,inset 0 4px 0 #ffffff88}
+.pedal.on{transform:none!important;filter:none!important}.pedal.on i{transform:rotateX(48deg) translateY(12px)}.pedal span{position:absolute;left:-10px;right:-10px;bottom:-12px;color:#fff;font-weight:800;font-size:17px;-webkit-text-stroke:5px #2f2a4a;paint-order:stroke fill}
+#wave{position:absolute;left:50%;bottom:calc(20px + var(--sb));margin-left:-34px;width:68px;height:68px;border-radius:50%;padding:0;display:grid;place-items:center;background:#fff3da;box-shadow:inset 0 -6px 0 #2f2a4a22,0 4px 0 #2f2a4a66}#wave.near{background:#ffd23e;animation:pop .6s infinite alternate}@keyframes pop{to{transform:scale(1.14) rotate(8deg)}}
+#fork{position:absolute;left:12px;right:12px;top:calc(150px + var(--st));opacity:0;visibility:hidden;transition:.3s;transform:translateY(-10px)}#fork.on{opacity:1;visibility:visible;transform:none}#fork.on~#hint{opacity:0}#forkD{margin:0 0 8px;text-align:center;color:#fff;font-weight:800;font-size:19px;-webkit-text-stroke:5px #2f2a4a;paint-order:stroke fill}#ways{display:flex;gap:10px;max-width:480px;margin:auto}
+.way{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;text-align:left;color:#fff;font-size:14px;padding:9px 10px;min-height:56px;opacity:.92;background:#ff8a1f;box-shadow:inset 0 -5px 0 #0003,0 4px 0 #2f2a4a66}.way.down{background:#1fa56a}.way b{display:block;font-size:17px;line-height:1.05}.way[aria-pressed=true]{outline:4px solid #fff;opacity:1}.way[aria-pressed=false]{filter:saturate(.55)}.way:disabled{opacity:.65}
+#hint{bottom:calc(200px + var(--sb));padding:0 24px;-webkit-text-stroke:4px #2f2a4a;paint-order:stroke fill}
+#bub{position:absolute;left:0;top:0;background:#fff;color:#2f2a4a;font-weight:800;font-size:18px;border-radius:16px;padding:7px 14px;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 3px 0 #2f2a4a55}#bub:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+#birdL{position:absolute;left:0;right:0;top:calc(150px + var(--st));text-align:center;color:#fff;font-size:30px;line-height:1.05;font-weight:800;-webkit-text-stroke:6px #2f2a4a;paint-order:stroke fill;opacity:0;transition:opacity .3s;pointer-events:none;padding:0 20px}.bird #birdL{opacity:1}.bird .pedal,.bird #wave,.bird #fork,.bird #toast,.bird #hint{opacity:0!important;pointer-events:none}.pedal,#wave{transition:opacity .3s}
+.mid p{margin:0 0 14px;font-size:17px}.tl{animation:tl 1.6s ease-in-out infinite alternate;transform-origin:60px 60px}@keyframes tl{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+#mapW{position:relative;height:min(58vh,520px);background:#a5de7d;border-radius:18px;margin-bottom:12px;overflow:hidden}#mapC{position:absolute;inset:0;width:100%;height:100%}#mapL .way{position:absolute;transform:translateY(-50%);width:112px;margin:0 6px;padding:7px 9px;min-height:50px;justify-content:flex-start}#mapL .way b{font-size:15px}
+.mid .card>button.go{margin-top:0}
+@media(min-aspect-ratio:1/1){#toast,#fork,#birdL{top:calc(20px + var(--st));left:130px;right:80px}#hint{bottom:calc(120px + var(--sb))}}
+@media(prefers-reduced-motion:reduce){.tl,#wave.near{animation:none}}
 </style></head><body data-s="load">
 <canvas id="gl"></canvas>
 <div id="hud"><div id="pad"></div>
-<div class="top"><span id="alt">3070 m</span><div id="prog"><i></i></div><button id="pauseB" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z" fill="#2f2a4a"/></svg></button></div>
+<button id="mini" aria-label="Open the map"><canvas id="miniC"></canvas><span id="dist">2.8 km</span></button>
+<button id="pauseB" aria-label="Pause"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z" fill="#2f2a4a"/></svg></button>
 <div id="toast" role="status"><b></b><span></span></div>
-<div id="hint">Slide your thumb left or right to steer</div>
-<div id="speed"><span id="spd">0</span><small>km/h</small></div>
-<div class="ctl"><div class="gears"><button id="gu" aria-label="Gear up">+</button><span id="gn">1</span><button id="gd" aria-label="Gear down">−</button></div><button id="brake">Brake</button><button id="gas">Gas</button></div>
+<div id="fork"><p id="forkD"></p><div id="ways"></div></div>
+<div id="hint"></div><div id="birdL"></div><div id="bub"></div>
+<button id="wave" aria-label="Wave"><svg width="34" height="34" viewBox="0 0 32 32"><g fill="#ffd9a0" stroke="#2f2a4a" stroke-width="2" stroke-linejoin="round"><path d="M9 18V9.5a1.9 1.9 0 0 1 3.8 0V6.4a1.9 1.9 0 0 1 3.8 0v1a1.9 1.9 0 0 1 3.8 0v3a1.9 1.9 0 0 1 3.7 0V19c0 5.5-3 9-7.8 9-4 0-6-1.7-8-5l-3.6-5.7c-1.200-2 1.3-3.6 2.8-2z"/><path d="M12.8 9.5V15M16.6 7.500V15M20.4 10.5V15" fill="none" stroke-linecap="round"/></g></svg></button>
+<button id="brake" class="pedal" aria-label="Brake"><i></i><span>Brake</span></button><button id="gas" class="pedal" aria-label="Accelerate"><i></i><span>Accelerate</span></button>
 <div id="knob"><i></i></div></div>
-<div id="menu" class="scr"><div><h1>Ghat<br> Rider</h1><p class="sub">Tonglu to Tumling, down the ridge below Kanchenjunga</p></div>
-<div class="card"><div class="seg" id="moods"></div><div class="seg" id="mode"><button data-k="easy">Easy</button><button data-k="rider">Rider</button></div><p id="modeNote"></p><button class="go" id="ride">Ride</button><div class="row"><button id="lite"></button><button id="mute"></button><button id="tilt" hidden>Use tilt steering</button></div></div></div>
-<div id="pause" class="scr mid"><div class="card"><h2>Tea break</h2><button class="go" id="resume">Keep riding</button><button id="restart">Start from the top</button><button class="toMenu">Menu</button></div></div>
-<div id="end" class="scr mid"><div class="card"><h2>You reached Tumling</h2><dl><div><dt>Altitude</dt><dd id="eTop"></dd></div><div><dt>Descended</dt><dd id="eDown"></dd></div><div><dt>Longest jump</dt><dd id="eAir"></dd></div></dl><button class="go" id="again">Ride again</button><button class="toMenu">Menu</button></div></div>
+<div id="menu" class="scr"><div><h1>Ghat<br> Rider</h1><p class="sub">Tonglu to Tumling, below Kanchenjunga. Pick your own road at every fork.</p></div>
+<div class="card"><div class="seg" id="moods"></div><button class="go" id="ride">Ride</button><div class="row"><button id="plan">Map</button><button id="lite"></button><button id="mute"></button></div></div></div>
+<div id="perm" class="scr mid"><div class="card"><svg width="120" height="92" viewBox="0 0 120 92" aria-hidden="true"><g class="tl"><rect x="41" y="8" width="38" height="70" rx="8" fill="#2f2a4a"/><rect x="45" y="15" width="30" height="54" rx="3" fill="#7fd0f7"/><path d="M45 69 57 44l7 12 4-6 7 19z" fill="#4fa832"/><path d="M57 69c1-9 3-15 4-20 2 5 5 11 8 20z" fill="#e8ad6c"/></g><path d="M24 30c-9 9-9 24 0 33M96 30c9 9 9 24 0 33" fill="none" stroke="#e2503f" stroke-width="6" stroke-linecap="round"/></svg><h2 id="pH"></h2><p id="pP"></p><button class="go" id="allow">Allow motion sensor</button><button class="go" id="copy" hidden>Copy the link</button><button id="thumb" hidden>Ride with thumb steering</button><button class="toMenu">Menu</button></div></div>
+<div id="map" class="scr mid"><div class="card"><h2 id="mapT"></h2><div id="mapW"><canvas id="mapC"></canvas><div id="mapL"></div></div><button class="go" id="mapX">Done</button></div></div>
+<div id="pause" class="scr mid"><div class="card"><h2>Tea break</h2><button class="go" id="resume">Keep riding</button><button id="restart">Start again</button><button class="toMenu">Menu</button></div></div>
+<div id="end" class="scr mid"><div class="card"><h2>You reached Tumling</h2><p>By <span id="eVia"></span></p><dl><div><dt>Distance</dt><dd id="eKm"></dd></div><div><dt>Altitude</dt><dd id="eTop"></dd></div><div><dt>Waves back</dt><dd id="eWave"></dd></div></dl><button class="go" id="again">Ride again</button><button class="toMenu">Menu</button></div></div>
 <div id="fade"></div>
 <div id="load"><b>Ghat Rider</b><div id="bar"><i></i></div><span>Building the mountain</span></div>
 <script>window.fail=m=>{if(document.getElementById('err'))return;const d=document.createElement('div');d.id='err';const h=document.createElement('h2'),p=document.createElement('p');h.textContent='The game could not start';p.textContent='Please send me this message: '+m;d.append(h,p);document.body.append(d)};
 addEventListener('error',e=>{const f=e.target&&e.target.tagName==='SCRIPT';if((e.message||f)&&!document.body.classList.contains('ready'))fail(e.message||'could not load '+e.target.src)},true)</script>
 <script src="lib-three.js"></script><script src="lib-rapier.js"></script>
-<script src="world.js"></script><script src="scenery.js"></script><script src="bike.js"></script><script src="physics.js"></script><script src="game.js"></script>
+<script src="world.js"></script><script src="scenery.js"></script><script src="bike.js"></script><script src="traffic.js"></script><script src="map.js"></script><script src="physics.js"></script><script src="game.js"></script>
 </body></html>
