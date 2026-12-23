@@ -68,7 +68,8 @@ const FOG={el:7,az:62,sun:'#ffc9b0',si:.35,sky:'#b9b4dc',gnd:'#8d84ae',hi:2.1,to
 const PINK={el:7,az:62,sun:'#ff9f86',si:2.7,sky:'#b9a9ea',gnd:'#a8789a',hi:1.55,top:'#4f5fbc',mid:'#c592cc',hor:'#ffb8a0',glow:'#ffd2a6',haze:'#cda6d6',hs:'#ffb99c',low:'#f1cfe2',k:.00036,cloud:'#ffd3de',ex:1.02,hm:.66,pk:[1.62,.74,.84]};
 const GOLD={el:14,az:58,sun:'#ffcc80',si:4,sky:'#b9c4f0',gnd:'#cf9c80',hi:1.45,top:'#3f83da',mid:'#a3c6ee',hor:'#ffe0a6',glow:'#fff0b8',haze:'#c6bce6',hs:'#ffd894',low:'#fff0e2',k:.00036,cloud:'#fff0da',ex:1.02,hm:.66,pk:[1.7,1.16,.62]};
 const cols=['sun','sky','gnd','top','mid','hor','glow','haze','hs','low','cloud'],nums=['si','hi','k','ex','hm','nt'];
-const blend=(a,b,t,dir)=>{const o={el:dir.el,az:dir.az};for(const k of cols)o[k]=C(a[k]).lerp(C(b[k]),t);for(const k of nums)o[k]=k==='k'?Math.exp(mix(Math.log(a.k),Math.log(b.k),t)):mix(a[k]||0,b[k]||0,t);if(dir.md)o.md=dir.md;o.pk=[0,1,2].map(i=>mix((a.pk||[1,1,1])[i],(b.pk||[1,1,1])[i],t));return o};
+const blend=(a,b,t,dir)=>{const o={el:dir.el,az:dir.az};for(const k of cols)o[k]=C(a[k]).lerp(C(b[k]),t);for(const k of nums)o[k]=k==='k'?Math.exp(mix(Math.log(a.k),Math.log(b.k),t)):mix(a[k]||0,b[k]||0,t);if(dir.md)o.md=dir.md;if(a.ray!==undefined&&b.ray!==undefined)o.ray=mix(a.ray,b.ray,t);o.pk=[0,1,2].map(i=>mix((a.pk||[1,1,1])[i],(b.pk||[1,1,1])[i],t));return o};
+G.blendPal=blend;
 const V0=S('Kanchenjunga View'),C0=S('Cloud descent'),U2=R('U2');let T=-1,on=false;
 G.dawn={get on(){return on},get t(){return T},reset(){T=-1},set(v){T=v}};
 /* called every frame: returns 1 at the moment the clouds start to part, 2 when the peak turns gold */
@@ -76,7 +77,7 @@ G.stepDawn=(dt,b,renderer)=>{const here=b.road===U2,s=b.s;let ev=0;
  const f1=here?sst(V0-115,V0-52,s):0,e1=here?sst(C0+8,C0+48,s):0,e2=here?sst(C0+58,C0+118,s):0;
  if(!here||f1<=0||e2>=1){if(on){on=false;T=-1;G.setMood(G.mood,renderer);G.curtain(false)}return 0}
  on=true;if(s<V0-60)T=-1;if(s>V0-30&&T<0){T=0;ev=1}if(T>=0){const o=T;T+=dt;if(o<11&&T>=11)ev=2}
- if(e1>=1&&G.mood==='night')G.mood='morning';/* the night ends here */const base=G.moodPal(G.mood),r1=T<0?0:sst(0,8,T),r2=T<0?0:sst(11,24,T);let p;
+ if(e1>=1&&G.mood==='night')G.mood='morning';/* the night ends here */const base=G.skyPal(),r1=T<0?0:sst(0,8,T),r2=T<0?0:sst(11,24,T);let p;
  if(e2>0)p=blend(FOG,base,e2,base);else if(e1>0)p=blend(blend(PINK,GOLD,r2,GOLD),FOG,e1,{el:mix(7,14,r2),az:60});else if(T>=0)p=r2>0?blend(PINK,GOLD,r2,{el:mix(7,14,r2),az:60}):blend(FOG,PINK,r1,{el:7,az:60});else p=blend(base,FOG,f1,base);
  G.applyPal(p,renderer);G.curtain(T>=0||f1>.9,T<0?0:clamp((T-3)/11,0,1));return ev};
 }

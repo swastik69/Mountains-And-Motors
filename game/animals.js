@@ -45,7 +45,7 @@ G.buildAnimals=scene=>{
   if(site){const o=site,D=o.s-b.s;if(b.road!==o.road||D<-150){for(const h of herd)h.g.visible=false;site=null}else{
     if(!o.on&&!o.done&&D<44&&D>4){o.on=true;o.t=0;snd.bleat();say('Meh! Meh!',herd[2].g,1.6)}
     let busy=false,left=0;if(o.on){o.t+=dt;if((o.bl=(o.bl||1.4)-dt)<0){o.bl=1.3+rnd()*1.6;snd.bleat()}}
-    for(const h of herd){let m=0,u=o.u[h.i];const end=7+(h.i%4)*.75;if(o.on&&o.t>h.i*.5){const stare=h.i===4&&u>-1.4&&u<-.9&&(o.st=(o.st||0)+dt)<1.5;if(u<end&&!stare){m=(1.75+(h.i%3)*.18)*(wave>.4?1.7:1);u+=m*dt}else if(stare)h.look=1}o.u[h.i]=u;if(u<end&&o.on)left++;if(Math.abs(u)<4.3&&o.on)busy=true;
+    for(const h of herd){let m=0,u=o.u[h.i];const end=7+(h.i%4)*.75;if(o.on&&o.t>h.i*.5){const stare=h.i===4&&u>-1.4&&u<-.9&&(o.st=(o.st||0)+dt)<1.5;if(u<end&&!stare){m=(1.75+(h.i%3)*.18)*(wave>.4||G.hornT>0?1.7:1);u+=m*dt}else if(stare)h.look=1}o.u[h.i]=u;if(u<end&&o.on)left++;if(Math.abs(u)<4.3&&o.on)busy=true;
      const[x,y,z,q]=place(o.s+((h.i*37)%7-3)*.55,u);h.g.position.set(x,y+Math.abs(Math.sin(t*9+h.i))*(m?.035:0),z);const face=stareYaw(h,m,q,b);h.g.rotation.y+=angle(face,h.g.rotation.y)*Math.min(1,dt*6);h.g.rotation.x=m?0:u>=end||!o.on?.12*sst(-.2,.5,Math.sin(t*.8+h.i*2)):0;const w=m?Math.sin(t*11+h.i*1.7)*.55:0;h.a.rotation.x=w;h.b.rotation.x=-w}
     o.gate.closed=busy;if(busy&&D>1&&D<44)slow=Math.sqrt(3.4*Math.max(0,D-7.5));if(o.on&&!left){o.done=true;o.on=false;o.gate.closed=false}}}
   /* yaks */
