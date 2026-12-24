@@ -1,4 +1,5 @@
-/* Ghat Rider: serves the game and keeps the ride rooms. One small room object per five-number code. Nothing is stored. */
+/* Mountains & Motors: the ride rooms. One small room object per five-number code. Nothing is stored.
+   ORIGINS lists the web addresses the game may be played from. With an ASSETS binding this also serves the game itself. */
 import { DurableObject } from "cloudflare:workers";
 const MAX = 10;
 export class Room extends DurableObject {
@@ -29,9 +30,10 @@ export class Room extends DurableObject {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url), m = /^\/room\/(\d{5})$/.exec(u.pathname);
-    if (!m) return env.ASSETS.fetch(req);
+    if (!m) return env.ASSETS ? env.ASSETS.fetch(req) : new Response("Mountains & Motors ride rooms are open.\n", { status: u.pathname === "/" ? 200 : 404 });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("Rooms are for the game only", { status: 426 });
-    const o = req.headers.get("Origin"); if (!o || new URL(o).host !== u.host) return new Response("Not allowed", { status: 403 });
+    const o = req.headers.get("Origin") || "";
+    if (o !== u.origin && !(env.ORIGINS || "").split(" ").includes(o)) return new Response("Not allowed", { status: 403 });
     return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(req);
   }
 };

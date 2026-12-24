@@ -120,6 +120,8 @@ There are yaks, goats that take their time crossing, monkeys on the walls, and o
 
 **Play:** open [the game](https://swastik69.github.io/Mountains-And-Motors/). No account, no sign-in.
 
+**Ride with friends:** tap **Friends** in the menu, type your name and tap **Make a room**. Send the five-number code to your friends. They open the same link, tap **Friends** and type it in. Up to ten can ride together.
+
 **Install:** tap **Install app** in the menu. On an iPhone, open the link in Safari and use Share, then Add to Home Screen. Open it once with internet on and wait for "Ready to play offline". After that it works without a signal, like the best roads do.
 
 ## How it grew
@@ -151,7 +153,7 @@ python3 -m http.server 8000
 |---|---|
 | [`game/`](game) | The game |
 | [`web/`](web) | What makes it installable and playable offline, and `build.py`, which puts it all together |
-| [`rooms/`](rooms) | A small Cloudflare server for riding with up to nine friends |
+| [`rooms/`](rooms) | The small Cloudflare server that keeps the rooms |
 | [`studio/`](studio) | The logo drawings and the code that plays the theme |
 | [`docs/images/`](docs/images) | The pictures on this page |
 
@@ -160,7 +162,7 @@ The live site is on the [`gh-pages`](https://github.com/swastik69/Mountains-And-
 ## Good to know
 
 - Tested in desktop Chrome at phone sizes. This version has not been checked on real phones yet. If it stumbles on yours, please [open an issue](https://github.com/swastik69/Mountains-And-Motors/issues) with the phone's name.
-- The public link is for riding alone. Riding with friends needs the [room server](rooms).
+- Rooms run on a small [Cloudflare server](rooms) within its free daily limit. If that ever runs out, rooms come back the next day. Riding alone always works.
 - Libraries and fonts used here keep their own licences, listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). No open licence has been chosen for the game itself, so please ask before reusing it.
 
 <p align="center"><br><i>Imagined and directed by <a href="https://github.com/swastik69">Swastik</a>, built together with Claude.</i><br><br><b>Ride safe. Stop for chai.</b></p>

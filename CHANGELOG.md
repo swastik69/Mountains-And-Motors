@@ -4,6 +4,10 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.3.0 · 24 December 2026 · Friends on the public link
+- The Friends button is on the public link now. Make a room, share its five-number code, and up to ten can ride together without signing in
+- Rooms run on a small Cloudflare server of their own. It saves nothing
+
 ## 1.2.0 · 24 December 2026 · Uphill and downhill
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/baf995fccfd144c8d0b7d6311a75c13f613ee97f) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/baf995fccfd144c8d0b7d6311a75c13f613ee97f.zip)
 
