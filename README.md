@@ -112,15 +112,15 @@ There are yaks, goats that take their time crossing, monkeys on the walls, and o
 
 It started as a flat drawing of a road. These are the same few kilometres of dream, version by version.
 
-| [0.2](../../tree/v0.2.0) First 3D road | [0.3](../../tree/v0.3.0) A toy world |
+| [0.2](https://github.com/swastik69/Mountains-And-Motors/tree/8e45d5eb1ad7c76271284905577ccc7f4737734f) First 3D road | [0.3](https://github.com/swastik69/Mountains-And-Motors/tree/1cc84bda8ebef1446b13ea9014612d57c233b2ac) A toy world |
 |---|---|
 | ![0.2](docs/images/v0.2.jpg) | ![0.3](docs/images/v0.3.jpg) |
-| **[0.4](../../tree/v0.4.0) You are the rider** | **[0.8](../../tree/v0.8.0) Flags, animals, night** |
+| **[0.4](https://github.com/swastik69/Mountains-And-Motors/tree/ea4dc5d90d63eea2b123944f6d552bb76ae99eca) You are the rider** | **[0.8](https://github.com/swastik69/Mountains-And-Motors/tree/fb3f22059085844ccf2103458ac5ec024bbe0afd) Flags, animals, night** |
 | ![0.4](docs/images/v0.4.jpg) | ![0.8](docs/images/v0.8.jpg) |
-| **[0.13](../../tree/v0.13.0) Friends and bonfires** | **[0.14](../../tree/v0.14.0) Five states** |
+| **[0.13](https://github.com/swastik69/Mountains-And-Motors/tree/263b7cec6fc8b1b599cee3ab4469a8e4ce8df6db) Friends and bonfires** | **[0.14](https://github.com/swastik69/Mountains-And-Motors/tree/dd4ba677d75072797b9c58feeacf9cd7b577b397) Five states** |
 | ![0.13](docs/images/v0.13.jpg) | ![0.14](docs/images/v0.14.jpg) |
 
-Until 1.0 the game was called *Ghat Rider*. The full list is in the [changelog](CHANGELOG.md), and the files of every version from 0.2 on are kept under [tags](../../tags).
+Until 1.0 the game was called *Ghat Rider*. The full list is in the [changelog](CHANGELOG.md), where every version from 0.2 on can be opened or downloaded.
 
 ## For people who like to look inside
 
@@ -141,11 +141,11 @@ python3 -m http.server 8000
 | [`studio/`](studio) | The logo drawings and the code that plays the theme |
 | [`docs/images/`](docs/images) | The pictures on this page |
 
-The live site is on the [`gh-pages`](../../tree/gh-pages) branch.
+The live site is on the [`gh-pages`](https://github.com/swastik69/Mountains-And-Motors/tree/gh-pages) branch.
 
 ## Good to know
 
-- Tested in desktop Chrome at phone sizes. This version has not been checked on real phones yet. If it stumbles on yours, please [open an issue](../../issues) with the phone's name.
+- Tested in desktop Chrome at phone sizes. This version has not been checked on real phones yet. If it stumbles on yours, please [open an issue](https://github.com/swastik69/Mountains-And-Motors/issues) with the phone's name.
 - The public link is for riding alone. Riding with friends needs the [room server](rooms).
 - Libraries and fonts used here keep their own licences, listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). No open licence has been chosen for the game itself, so please ask before reusing it.
 

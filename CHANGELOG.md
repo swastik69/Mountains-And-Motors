@@ -1,21 +1,27 @@
 # Changelog
 
-Every version from 0.2 on is kept as a [tag](../../tags) with its files in the `game` folder. To try an old one, download it, then run `python3 -m http.server 8000` inside `game` and open http://localhost:8000. Rooms with friends do not work in the old copies.
+Every version from 0.2 on can still be opened. To try an old one, download it, then run `python3 -m http.server 8000` inside `game` and open http://localhost:8000. Rooms with friends do not work in the old copies.
 
 Up to 0.14 the game was called *Ghat Rider*.
 
 ## 1.1.0 · 24 December 2026 · A link for everyone
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/860c0ecc677d996fbc357c6e770d1f8b934ec1b2) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/860c0ecc677d996fbc357c6e770d1f8b934ec1b2.zip)
+
 - A public address that opens without signing in to anything
 - Install button in the menu, and play without internet after that
 - Room for phone notches, and the screen stays awake during a ride
 
 ## 1.0.0 · 24 December 2026 · Mountains & Motors
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/3cfd3d1e960c73356fb2a04444f7c51ac1a55177) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/3cfd3d1e960c73356fb2a04444f7c51ac1a55177.zip)
+
 - New name and logo
 - Opening film: the office, the daydream, the first ride out of the village
 - A whistled theme that goes soft when you start riding
 - New landscape menu. Choose a place and the rider jumps on, the camera swings round him and settles behind the handlebar
 
 ## 0.14.0 · 24 December 2026 · Five states
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/dd4ba677d75072797b9c58feeacf9cd7b577b397) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/dd4ba677d75072797b9c58feeacf9cd7b577b397.zip)
+
 - Uttarakhand, Kashmir, Sikkim, Arunachal and Meghalaya, each with its own land, rivers, villages and landmarks
 - 10 to 12 km of connected roads in each. Change road by riding into it
 - Pedals on the left, steering dial on the right, and a button to turn back
@@ -24,6 +30,8 @@ Up to 0.14 the game was called *Ghat Rider*.
 ![Five states](docs/images/v0.14.jpg)
 
 ## 0.13.0 · 23 December 2026 · Around the fire
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/263b7cec6fc8b1b599cee3ab4469a8e4ce8df6db) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/263b7cec6fc8b1b599cee3ab4469a8e4ce8df6db.zip)
+
 - Bonfire at the end of the road
 - Group photos, chai together and quick messages
 - Tarmac on the high roads
@@ -31,22 +39,32 @@ Up to 0.14 the game was called *Ghat Rider*.
 ![Around the fire](docs/images/v0.13.jpg)
 
 ## 0.12.0 · 23 December 2026 · Friends
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/9e60cd2ac5e6ff96340d5bb99294851a8d0b5999) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/9e60cd2ac5e6ff96340d5bb99294851a8d0b5999.zip)
+
 - Rooms with a five-number code for up to ten riders
 - See, wave and honk at each other on the road
 
 ## 0.11.0 · 23 December 2026 · Rain and music
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/3f0fbb7c65f75512e07e5aaad151185957730036) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/3f0fbb7c65f75512e07e5aaad151185957730036.zip)
+
 - Showers that pass and leave a rainbow
 - Soft flute and strings, and a horn that echoes from the hills
 
 ## 0.10.0 · 23 December 2026 · A kinder light
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/f94c77961ca6fbef09f74fec2de425aae871774e) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/f94c77961ca6fbef09f74fec2de425aae871774e.zip)
+
 - Sculpted villagers and animals
 - Fuller trees, swaying grass, sun glow and river reflections
 
 ## 0.9.0 · 23 December 2026 · Made lighter
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/f0676c999df2236b7976a9d22bd99d1883e41926) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/f0676c999df2236b7976a9d22bd99d1883e41926.zip)
+
 - Smaller download and less to draw
 - Graphics adjust by themselves to the phone
 
 ## 0.8.0 · 23 December 2026 · The hills wake up
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/fb3f22059085844ccf2103458ac5ec024bbe0afd) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/fb3f22059085844ccf2103458ac5ec024bbe0afd.zip)
+
 - A toy train and its crossing
 - Yaks, goats, monkeys and a hidden red panda
 - Night rides
@@ -54,22 +72,30 @@ Up to 0.14 the game was called *Ghat Rider*.
 ![The hills wake up](docs/images/v0.8.jpg)
 
 ## 0.7.0 · 23 December 2026 · Reasons to stop
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/6ee47f2347d103669f271ce178a3feb5da811177) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/6ee47f2347d103669f271ce178a3feb5da811177.zip)
+
 - Chai stalls
 - Postcards and an album
 - Sunrise on Kanchenjunga
 
 ## 0.6.0 · 23 December 2026 · Someone lives here
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/9d4a090dc5cf8acee02aec56c04d26e00b97e588) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/9d4a090dc5cf8acee02aec56c04d26e00b97e588.zip)
+
 - Prayer flags, hill houses with flowers, pagodas
 - Waterfalls over broken road, rivers by the roadside, hairpin bends
 - Reverse gear
 
 ## 0.5.0 · 23 December 2026 · A real companion
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/476162642901c406b1bb4cd48ae1d0b41e8cd821) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/476162642901c406b1bb4cd48ae1d0b41e8cd821.zip)
+
 - New bike in four colours
 - New rider, with the moustache
 
 ![New bike](docs/images/v0.5.jpg)
 
 ## 0.4.0 · 23 December 2026 · You are the rider
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/ea4dc5d90d63eea2b123944f6d552bb76ae99eca) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/ea4dc5d90d63eea2b123944f6d552bb76ae99eca.zip)
+
 - First-person view with speedometer, mirrors and hands
 - Brake and accelerate pedals, tilt steering
 - Forks in the road, a live map, traffic, and people who wave back
@@ -77,11 +103,15 @@ Up to 0.14 the game was called *Ghat Rider*.
 ![You are the rider](docs/images/v0.4.jpg)
 
 ## 0.3.0 · 23 December 2026 · A toy world
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/1cc84bda8ebef1446b13ea9014612d57c233b2ac) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/1cc84bda8ebef1446b13ea9014612d57c233b2ac.zip)
+
 - Smooth, glossy toy look in place of flat facets
 
 ![A toy world](docs/images/v0.3.jpg)
 
 ## 0.2.0 · 23 December 2026 · First 3D road
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/8e45d5eb1ad7c76271284905577ccc7f4737734f) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/8e45d5eb1ad7c76271284905577ccc7f4737734f.zip)
+
 - Started again from scratch in 3D: Tonglu to Tumling, below Kanchenjunga
 - Climbs, descents and soft jumps
 
