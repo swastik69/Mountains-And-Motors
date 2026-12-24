@@ -4,6 +4,17 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.6.0 · 25 December 2026 · Nobody left behind
+
+- Fixed: the view could turn black while the buttons and the map kept working, and only a restart helped. It happened when a call or another app covered the game for a moment. The view now repairs itself, and if a phone takes the graphics away completely, they come back by themselves too
+- Fixed: rooms closed after about 30 seconds without signal, or when another app was opened. A rider who drops out keeps the place, the seat and the friends for up to three minutes, and returns to the same road even when the page has to load again
+- Chai together: everyone sits in a ring and sees each other. Raise your glass, and when your friend does too, they clink
+- A journey to another state is shared now. Rider and pillion climb into the sky together, watch the same film with both of them on the bike (Kashmir and Sikkim first, the others follow), and land together
+- A camera button is always on the screen. Photos are kept in the album, and can be saved or sent
+- Accelerate is on the left now, brake next to it
+
+![Cheers](docs/images/chai-together.jpg)
+
 ## 1.5.0 · 24 December 2026 · Two on a bike
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/e6e35ab480acf42ba3188f5b814958918bbf7497) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/e6e35ab480acf42ba3188f5b814958918bbf7497.zip)
 

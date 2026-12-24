@@ -52,7 +52,8 @@ json.dump({'id':'./','name':'Mountains & Motors','short_name':'Mountains & Motor
 if not LINK:open(f'{P}/_headers','w').write('/sw.js\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/manifest.webmanifest\n  Content-Type: application/manifest+json\n')
 if LINK:open(f'{P}/.nojekyll','w').close()
 skip={'.git','.nojekyll','sw.js','_headers','THIRD-PARTY-LICENSES.txt','index.html','shot-1.jpg','shot-2.jpg','shot-3.jpg'}
-files={'./':'index.html',**{f:f for f in sorted(os.listdir(P)) if f not in skip}}
+# the films for two are only needed in a room, so they are fetched when they are wanted
+files={'./':'index.html',**{f:f for f in sorted(os.listdir(P)) if f not in skip and not f.startswith('pair-')}}
 fp={k:hashlib.sha256(open(f'{P}/{v}','rb').read()).hexdigest()[:10] for k,v in files.items()}
 s=open(f'{A}/sw.js').read();open(f'{P}/sw.js','w').write(s.replace('__FILES__',json.dumps(fp,separators=(',',':'))))
 big=[f for f in os.listdir(P) if os.path.getsize(f'{P}/{f}')>25*2**20];print(len(fp),'files kept offline; too big for hosting:',big,'; total MB',round(sum(os.path.getsize(f'{P}/{f}') for f in os.listdir(P) if f!='.git')/1e6,1))
