@@ -2,7 +2,7 @@
  "id": "./",
  "name": "Mountains & Motors",
  "short_name": "Mountains & Motors",
- "description": "Ride calm, dreamy mountain roads through Uttarakhand, Kashmir, Sikkim, Arunachal and Meghalaya. Turn into any road, stop for chai and photos, and travel on from the bonfire at each camp.",
+ "description": "Ride calm, dreamy mountain roads through Kashmir, Himachal, Uttarakhand, North Bengal, Sikkim, Arunachal and Meghalaya. Turn into any road, uphill or downhill, stop for chai and photos, and travel on from the bonfire at each camp.",
  "lang": "en",
  "dir": "ltr",
  "start_url": "./",
@@ -63,13 +63,13 @@
    "src": "shot-2.jpg",
    "sizes": "1280x592",
    "type": "image/jpeg",
-   "label": "Ride through five mountain states"
+   "label": "Take the road uphill or down"
   },
   {
    "src": "shot-2.jpg",
    "sizes": "1280x592",
    "type": "image/jpeg",
-   "label": "Ride through five mountain states",
+   "label": "Take the road uphill or down",
    "form_factor": "wide"
   },
   {

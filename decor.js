@@ -107,8 +107,8 @@ G.decor=async(scene,geos,lite)=>{
  await G.breathe();
  /* ===== prayer flags along the road, only where people hang them ===== */
  const poles=[],strs=[],zone=(s,n,sides)=>{for(let i=0;i<n;i++)for(const sd of sides){const q=s+i*3.4;if(G.onBridge(q))continue;const[x,z,p]=place(q,sd*(6.3+(i%2)*.35));if(!G.free(x,z)||G.nearest(x,z).d<5.6)continue;poles.push(M(x,Math.min(p.y,G.H(x,z))+.1,z,-p.h+(sd<0?0:Math.PI),1+(i%3)*.06))}},run=(s,n,sd)=>{for(let i=0;i<n;i++){const a=s+i*10,[x,z,p]=place(a,sd*5.75),[x2,z2,p2]=place(a+10,sd*5.75);if(!G.free(x,z)||!G.free(x2,z2)||G.nearest(x,z).d<5||G.nearest(x2,z2).d<5)continue;const dy=p2.y-p.y,L=Math.hypot(x2-x,z2-z);strs.push(M(x,p.y+.05,z,-Math.atan2(x2-x,-(z2-z)),[1,1,L/10],Math.atan2(dy,L)))}};
- const FLG=REG.name==='Sikkim'||REG.name==='Arunachal';
- if(FLG){for(const v of G.villages){zone(v.s-v.half-20,6,[-1,1]);run(v.s+v.half+4,4,1)}for(const c of REG.cards){const r=G.road(c[2]);zone(r.s0+c[3]*r.len+16,8,[-1,1])}for(const r of G.roads)if(!r.exit)for(let s=r.s0+160;s<r.s1-120;s+=330)run(s,5,(s/330|0)%2?1:-1)}
+ const FLG=REG.name==='Sikkim'||REG.name==='Arunachal'||!!REG.flags,flagAt=s=>!REG.flags||G.at(s).y>REG.flags;
+ if(FLG){for(const v of G.villages)if(flagAt(v.s)){zone(v.s-v.half-20,6,[-1,1]);run(v.s+v.half+4,4,1)}for(const c of REG.cards){const r=G.road(c[2]);if(flagAt(r.s0+c[3]*r.len))zone(r.s0+c[3]*r.len+16,8,[-1,1])}for(const r of G.roads)if(!r.exit)for(let s=r.s0+160;s<r.s1-120;s+=330)if(flagAt(s))run(s,5,(s/330|0)%2?1:-1)}
  for(const r of G.roads)if(r.exit)zone(r.s0+30,3,[-1,1]);
  inst(pole(),poles,G.swayMat);inst(strand(),strs,G.mat);
 
