@@ -4,6 +4,13 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.11.0 · 25 December 2026 · Easy to ride, for everyone
+@LINK@
+- Fixed: after swapping seats, the friend who moved to the back could be left with a frozen or black view
+- The steering help is much better. At high speed it used to turn too late. Now, with hands off the dial, the bike follows its road through every bend in all seven places, slows a little before tight ones, and never takes a side road by itself
+- Turn the dial towards a side road and the bike still takes it. All 127 were tested
+- Back to the road: a button appears when you are stuck, or far out in the meadows for a while
+
 ## 1.10.2 · 25 December 2026 · Checked for iPhone
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/7469df58e4badfea303f475d2f7c267232a8c1ab) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/7469df58e4badfea303f475d2f7c267232a8c1ab.zip)
 
