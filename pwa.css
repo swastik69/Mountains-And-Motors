@@ -15,3 +15,4 @@
 @media(prefers-reduced-motion:reduce){.in #inst{animation:none!important}}
 
 #upd{position:absolute;right:calc(16px + var(--sr));top:calc(66px + var(--st));z-index:4;min-height:40px;padding:6px 18px;border-radius:20px;background:#ffd23e;color:#2f2a4a;font-size:15px;font-weight:800;box-shadow:inset 0 -4px 0 #2f2a4a26,0 4px 0 #2f2a4a55}#upd[hidden]{display:none}
+#menu:has(#upd:not([hidden])) #inst,#menu:has(#upd:not([hidden])) #off{visibility:hidden}
