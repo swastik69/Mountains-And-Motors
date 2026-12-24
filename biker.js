@@ -86,7 +86,7 @@ G.buildBiker=(scene)=>{
  const JK=['#ff5a3c'],JD=['#d8432c'],PT=['#3f63b8'],BT=['#6b4433'],GL=['#fdf2dc','#efe2c6'];
  const legs=mirror(s=>K.join([K.tube([s*.1,.96,.3],[s*.235,.8,-.1],.105,PT,9,.085),K.tube([s*.235,.8,-.1],[s*.225,.5,.17],.083,PT,9,.07),K.mv(K.paint(new THREE.IcosahedronGeometry(.092,2),CR),s*.24,.8,-.115),
   K.tube([s*.225,.56,.15],[s*.225,.44,.2],.085,BT,9,.085),K.mv(L([[-.17,0,.035,.04,.8],[-.06,.01,.05,.055,.7],[.09,.02,.055,.05,.7]],BT),s*.235,.42,.17)]));
- mesh(K.join(legs),B.body);
+ B.legs=mesh(K.join(legs),B.body);
  const up=[K.mv(L([[0,0,.13,.15,.85],[.1,0,.135,.17,.85],[.3,0,.135,.195,.8],[.44,0,.12,.215,.75],[.53,0,.07,.13,.8]],JK),0,.02,.02,-Math.PI/2+.33),
   K.mv(L([[-.02,0,.138,.158,.85],[.05,0,.138,.165,.85]],JD),0,.02,.02,-Math.PI/2+.33),
   /* backpack */
@@ -130,5 +130,6 @@ G.buildBiker=(scene)=>{
  B.setFP=(on,narrow)=>{B.fp=on;B.torso.visible=B.head.visible=!on;B.screen.visible=!on;B.body.scale.x=on?narrow:1;B.dash.scale.x=1.12*(on?Math.min(1.5,.94/narrow):1)};
  /* rolling dust */
  const n=26,d=B.dust=new THREE.InstancedMesh(K.paint(new THREE.IcosahedronGeometry(1,2),'#f7dcb4',0,.1,3),new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.5,depthWrite:false}),n);d.frustumCulled=false;B.dp=Array.from({length:n},()=>({t:9,x:0,y:0,z:0,vx:0,vy:0,vz:0,s:0}));scene.add(d);
+ /* the bike without its rider, for when he has fallen off */B.root.userData.people=v=>{B.legs.visible=B.rider.visible=v;for(const a of B.arms){a.up.visible=a.fo.visible=a.fist.visible=v}};
  return B};
 }
