@@ -6,7 +6,7 @@ const more=(o,d)=>Object.assign({hm:.76,pk:[1,1,1],nt:0},o,d);
 const first={ray:.08,sun:'#93a6ea',si:.75,sky:'#8d97de',gnd:'#5f4c76',hi:1.5,top:'#22357f',mid:'#7d78c2',hor:'#ffbda6',glow:'#ffa28e',haze:'#8c88c8',hs:'#e79fa6',low:'#bcaada',k:.00075,cloud:'#b9a5d6',ex:1.06},
  rise={ray:.5,sun:'#ffb37c',si:3.1,sky:'#c9b8ee',gnd:'#bb8d88',hi:1.7,top:'#4a7fd4',mid:'#f2b5bb',hor:'#ffdfa9',glow:'#ffd28c',haze:'#e0b6c0',hs:'#ffc99c',low:'#ffe4d4',k:.0008,cloud:'#ffd8d2',ex:1.05},
  noon={ray:.06,sun:'#fff4de',si:3.7,sky:'#a8ccff',gnd:'#c8a386',hi:1.5,top:'#1f7fe8',mid:'#62c1f6',hor:'#e2f3fb',glow:'#fff8e8',haze:'#86c6f4',hs:'#e6f0f6',low:'#eaf5fb',k:.00036,cloud:'#ffffff',ex:1},
- set={ray:.5,sun:'#ff8d55',si:2.8,sky:'#b79cd8',gnd:'#aa7480',hi:1.7,top:'#4450a6',mid:'#db8598',hor:'#ffb26e',glow:'#ffb870',haze:'#d093a2',hs:'#ffa376',low:'#f6bcaa',k:.0006,cloud:'#ffbba6',ex:1.08},
+ set={ray:.5,sun:"#ff8d55",si:3,sky:"#c0a6e0",gnd:"#b88088",hi:2,top:'#4450a6',mid:'#db8598',hor:'#ffb26e',glow:'#ffb870',haze:'#d093a2',hs:'#ffa376',low:'#f6bcaa',k:.0006,cloud:'#ffbba6',ex:1.08},
  blue={ray:.05,sun:'#8f97e0',si:.6,sky:'#828ad6',gnd:'#504578',hi:1.5,top:'#182563',mid:'#504f9f',hor:'#cc8fa9',glow:'#8d83bc',haze:'#5f62ac',hs:'#917cb4',low:'#8884c1',k:.0005,cloud:'#938ac4',ex:1.08};
 /* [second, light, sun height, sun direction, name] */
 const night=more(M.night,{hm:.74,pk:M.night.pk,nt:1}),KEYS=[
