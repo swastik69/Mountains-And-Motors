@@ -4,6 +4,15 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.9.0 · 25 December 2026 · Snow on the passes
+@LINK@
+- It snows on the high passes. A few flakes are always in the air up there, and a hill shower falls as snow
+- A new engine sound, built from single, uneven beats, that growls when you open the throttle
+- The film for two is there for all seven states
+- All pictures on the project page show the game as it is now
+
+![Snow at night](docs/images/snow.jpg)
+
 ## 1.8.0 · 25 December 2026 · The travel diary
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/2bf1eae7d1cd019a393bb7b968044033291cd0d0) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/2bf1eae7d1cd019a393bb7b968044033291cd0d0.zip)
 

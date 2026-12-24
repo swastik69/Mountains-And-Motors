@@ -6,6 +6,8 @@
 <a href="https://swastik69.github.io/Mountains-And-Motors/"><b>▶ Play now</b></a> &nbsp;·&nbsp;
 <a href="#why-this-game-exists">The story</a> &nbsp;·&nbsp;
 <a href="#seven-places-one-long-road">The places</a> &nbsp;·&nbsp;
+<a href="#two-on-one-bike">With friends</a> &nbsp;·&nbsp;
+<a href="#how-to-ride">How to ride</a> &nbsp;·&nbsp;
 <a href="CHANGELOG.md">All versions</a>
 </p>
 
@@ -81,36 +83,66 @@ Every few hundred metres, a smaller road leaves the main one. Some climb to a ri
 
 These are toy versions of real places, drawn from their feeling. They are not maps to travel by.
 
+## A whole day in eleven minutes
+
+<img src="docs/images/day.jpg" alt="The same ride at first light, sunrise, midday, golden hour, sunset and night">
+
+Time moves while you ride. The stars fade, the sky turns pink, the sun climbs over the ridge, and hours later it goes down again behind the peaks. Then lamps come on in the villages and your headlight finds the road. In the menu you only choose the hour you start in. Sleep by a campfire, and you wake up at first light.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/mood-night.jpg" alt="A bike passing a lit chai stall at night"><br><b>Night.</b> A lit stall is a promise.</td>
+<td width="50%"><img src="docs/images/snow.jpg" alt="Snow falling on a high pass at night"><br><b>Snow.</b> On the high passes the rain falls as snow.</td>
+</tr>
+</table>
+
+## Two on one bike
+
+Up to ten friends can ride together, and any of them can sit behind another.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/hug.jpg" alt="Two riders, the pillion holding on tight"><br><b>Hold on tight.</b> The pillion has a heart button. You will both feel it.</td>
+<td width="50%"><img src="docs/images/chai-together.jpg" alt="Two friends raising their glasses"><br><b>Cheers.</b> At a stall you sit face to face. Raise your glass, and when your friend does too, they clink.</td>
+</tr>
+<tr>
+<td><img src="docs/images/swap.jpg" alt="Riya wants to ride. Change seats?"><br><b>"My turn!"</b> Either of you can ask to swap seats. When the other says yes, the bike stops and you change places.</td>
+<td><img src="docs/images/pillion.jpg" alt="The view over a friend's shoulder"><br><b>The back seat.</b> Some days you don't want to ride, only to go along. Sit behind a friend and look at the hills.</td>
+</tr>
+<tr>
+<td><img src="docs/images/two.jpg" alt="Two on a bike under flying birds"><br><b>The long way.</b> Travel to another state and you see the same film together, with both of you on the bike.</td>
+<td><img src="docs/images/crash.jpg" alt="Three riders sit on the road seeing stars"><br><b>Left side, please!</b> Ride into someone who comes the other way and everybody falls over. Nobody gets hurt. You will hear about it, though.</td>
+</tr>
+</table>
+
+If a call comes in or the signal goes, your seat is kept. Come back, and you are on the same road behind the same friend.
+
 ## Small things worth stopping for
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/chai.jpg" alt="A glass of chai by the road"><br><b>Chai.</b> 28 stalls. Pull over, take a sip, look at your bike. With friends you sit in a ring and clink your glasses.</td>
-<td width="50%"><img src="docs/images/postcard.jpg" alt="Taking a photo at Sela Pass"><br><b>Postcards.</b> 35 viewpoints, and an album to keep them in.</td>
+<td width="50%"><img src="docs/images/chai.jpg" alt="A glass of chai by the road"><br><b>Chai.</b> 28 stalls. Pull over, take a sip, look at your bike.</td>
+<td width="50%"><img src="docs/images/postcard.jpg" alt="Taking a photo at Sela Pass"><br><b>Pictures.</b> 35 viewpoints for postcards, and a camera button for everything in between.</td>
 </tr>
 <tr>
 <td><img src="docs/images/campfire.jpg" alt="A campfire at night"><br><b>The fire.</b> There is a camp in every place. Sit down for a while.</td>
-<td><img src="docs/images/mood-night.jpg" alt="Riding at night"><br><b>The hour you like.</b> Morning, golden hour, night, mist or rain.</td>
-</tr>
-</table>
-
-<table>
-<tr>
-<td width="50%"><img src="docs/images/pillion.jpg" alt="The view over a friend's shoulder"><br><b>The back seat.</b> Some days you don't want to ride, only to go along. Sit behind a friend and look at the hills.</td>
-<td width="50%"><img src="docs/images/crash.jpg" alt="Three riders sit on the road seeing stars"><br><b>Left side, please!</b> Ride into someone who comes the other way and everybody falls over. Nobody gets hurt. You will hear about it, though.</td>
+<td><img src="docs/images/diary.jpg" alt="A travel diary with rubber stamps"><br><b>The diary.</b> A stamp for every state, and your kilometres, chais, sunrises and hugs. Not a score. Just so you remember.</td>
 </tr>
 </table>
 
 There are yaks, goats that take their time crossing, monkeys on the walls, and one red panda hiding on every ride. A whistled tune plays in the films and the menu, then goes soft when you start riding.
 
-## The view from the seat
+## Out on the road
+
+Look through the rider's eyes, or from outside. Drag, and the camera goes all the way round the bike.
 
 | | |
 |---|---|
 | ![The menu](docs/images/menu.jpg) | ![Uttarakhand](docs/images/ride-uttarakhand.jpg) |
-| ![Kashmir](docs/images/ride-kashmir.jpg) | ![Kashmir at golden hour](docs/images/mood-golden.jpg) |
+| ![Kashmir](docs/images/ride-kashmir.jpg) | ![Sikkim at golden hour](docs/images/mood-golden.jpg) |
 | ![Sikkim](docs/images/ride-sikkim.jpg) | ![Arunachal](docs/images/ride-arunachal.jpg) |
 | ![North Bengal](docs/images/ride-bengal.jpg) | ![Himachal](docs/images/ride-himachal.jpg) |
+| ![Meghalaya](docs/images/ride-meghalaya.jpg) | ![Two on one bike](docs/images/outside.jpg) |
 
 ## How to ride
 
@@ -180,7 +212,7 @@ The live site is on the [`gh-pages`](https://github.com/swastik69/Mountains-And-
 
 ## Good to know
 
-- Tested in desktop Chrome at phone sizes. This version has not been checked on real phones yet. If it stumbles on yours, please [open an issue](https://github.com/swastik69/Mountains-And-Motors/issues) with the phone's name.
+- It has been played on Android phones, but the newest version was only tested in Chrome at phone sizes. iPhones have not been tried yet. If it stumbles on yours, please [open an issue](https://github.com/swastik69/Mountains-And-Motors/issues) with the phone's name.
 - On some mobile or office networks two phones cannot reach each other directly. Those friends still see each other ride, through the [room server](rooms), but cannot hear each other.
 - The room server is free up to a daily limit. If that ever runs out, rooms come back the next day. Riding alone always works.
 - Libraries and fonts used here keep their own licences, listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). No open licence has been chosen for the game itself, so please ask before reusing it.
