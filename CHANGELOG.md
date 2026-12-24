@@ -4,6 +4,12 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.10.2 · 25 December 2026 · Checked for iPhone
+@LINK@
+- Played for the first time in the engine that Safari uses: the menu, riding, night, the camp, a journey, a room with a friend on Chrome, and offline play. No errors
+- A wrong clock value from a friend's phone can no longer turn the screen black
+- The update button and the install button no longer cover each other
+
 ## 1.10.1 · 25 December 2026 · Updates arrive by themselves
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/0705bfd661a5b0d1d10cf0d82f28f7d859c8fcf5) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/0705bfd661a5b0d1d10cf0d82f28f7d859c8fcf5.zip)
 

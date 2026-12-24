@@ -19,9 +19,9 @@ const START={morning:262,golden:516,night:26,mist:236,rain:262},rad=Math.PI/180;
 const D=G.day={p:START.morning,len:LEN,mist:0,run:true,late:0,
  /* start in the hour that was chosen */
  from(k){D.p=START[k]??START.morning;D.mist=k==='mist'?1:0;D.late=0;D.dirty=1},
- to(p){D.p=((p%LEN)+LEN)%LEN;D.dirty=1},
+ to(p){if(!Number.isFinite(p))return;D.p=((p%LEN)+LEN)%LEN;D.dirty=1},
  /* friends share one sky: the first rider in the room has the clock */
- sync(p){let d=p-D.p;d-=Math.round(d/LEN)*LEN;if(Math.abs(d)>25)D.to(p);else D.late=d},
+ sync(p){if(!Number.isFinite(p))return;let d=p-D.p;d-=Math.round(d/LEN)*LEN;if(Math.abs(d)>25)D.to(p);else D.late=d},
  step(dt){if(!D.run)return;let v=dt;if(D.late){const e=clamp(D.late,-dt*.6,dt*2);D.late-=e;v+=e}const q=D.name();D.p=(D.p+v)%LEN;if(D.mist>0)D.mist=Math.max(0,D.mist-dt/150);D.dirty=1;const n=D.name();if(n!==q)D.news=n},
  name(){const p=D.p;return p<128||p>=622?'Night':p<190?'First light':p<240?'Sunrise':p<330?'Morning':p<430?'Midday':p<496?'Afternoon':p<552?'Golden hour':p<592?'Sunset':'Blue hour'},
  /* the light of this very moment */
