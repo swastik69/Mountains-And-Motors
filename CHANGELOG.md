@@ -5,7 +5,8 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 Up to 0.14 the game was called *Ghat Rider*.
 
 ## 1.10.1 · 25 December 2026 · Updates arrive by themselves
-@LINK@
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/0705bfd661a5b0d1d10cf0d82f28f7d859c8fcf5) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/0705bfd661a5b0d1d10cf0d82f28f7d859c8fcf5.zip)
+
 - An installed game now looks for a new version as soon as it opens, and takes it while it loads
 - If a new version arrives during a ride, nothing interrupts you. A yellow button waits in the menu
 
