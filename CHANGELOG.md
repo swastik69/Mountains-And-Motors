@@ -5,7 +5,8 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 Up to 0.14 the game was called *Ghat Rider*.
 
 ## 1.8.0 · 25 December 2026 · The travel diary
-@LINK@
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/2bf1eae7d1cd019a393bb7b968044033291cd0d0) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/2bf1eae7d1cd019a393bb7b968044033291cd0d0.zip)
+
 - A travel diary with a rubber stamp for every state you reach, the kilometres you have ridden, and your chais, sunrises, sunsets, cheers and hugs. Postcards and photos live there too
 - The rider leans into bends, sits back when the bike pulls and forward when it brakes. Dirt roads leave a trail of dust
 - A tail light that brightens under braking and a glowing headlight at night, on friends' bikes too
