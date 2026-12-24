@@ -157,11 +157,14 @@ Look through the rider's eyes, or from outside. Drag, and the camera goes all th
 | See the bike from outside | Eye button, then drag to turn the camera | V |
 | Steer | Dial on the right | Left, Right |
 | Turn back | Tap the middle of the dial | U |
+| Back to the road | A yellow button appears when you are stuck | E |
 | Back to the menu | House button | Esc, then Main menu |
 | Wave | Hand button | F |
 | Horn | Horn button | H |
 | Map | Tap the small map | M |
 | Look around | Drag the view | Drag the view |
+
+**New to it?** Just hold the green pedal. With your hands off the dial the bike follows the road by itself. Turn the dial when you want to take a side road.
 
 **First time:** choose your rider, a man or a woman, and type your name. The game remembers it on your phone. To change it, tap your name in the menu.
 
