@@ -40,6 +40,9 @@ POSE.kit=POSE.ride;
 /* pillion: one hand on the friend's shoulder, one at the waist */
 POSE.pil={lean:-.1,hip:[0,.5,.8],arm:[{s:1,sh:[.236,1.56,.72],el:[.36,1.36,.52],wr:[.235,1.4,.29],hand:'grip'},{s:-1,sh:[-.236,1.56,.72],el:[-.4,1.28,.56],wr:[-.27,1.1,.33],hand:'grip'}],
  leg:[{s:1,hp:[.11,1.11,.78],kn:[.31,.92,.42],an:[.3,.6,.66],yaw:.2},{s:-1,hp:[-.11,1.11,.78],kn:[-.31,.92,.42],an:[-.3,.6,.66],yaw:-.2}],turn:.0};
+/* pillion, holding on tight: close behind, both arms around the friend, head resting against the shoulder */
+POSE.hug={lean:-.16,hip:[0,.485,.7],arm:[{s:1,sh:[.232,1.545,.6],el:[.385,1.3,.4],wr:[.175,1.17,.07],hand:'grip'},{s:-1,sh:[-.232,1.545,.6],el:[-.385,1.3,.4],wr:[-.165,1.2,.05],hand:'grip'}],
+ leg:[{s:1,hp:[.11,1.1,.7],kn:[.31,.92,.36],an:[.3,.6,.62],yaw:.2},{s:-1,hp:[-.11,1.1,.7],kn:[-.31,.92,.36],an:[-.3,.6,.62],yaw:-.2}],turn:.0,head:[.1,.42,-.3,.07,.03]};
 /* arms and legs everywhere: in the air for a moment */
 POSE.fly={lean:-.25,hip:[0,0,0],arm:[{s:1,sh:[.25,1.05,-.09],el:[.45,1.22,-.16],wr:[.56,1.45,-.3],hand:'thumb'},{s:-1,sh:[-.25,1.05,-.09],el:[-.47,1.1,-.02],wr:[-.68,1.24,-.12],hand:'thumb'}],
  leg:[{s:1,hp:[.1,.62,0],kn:[.24,.44,-.2],an:[.34,.2,-.02],yaw:.35},{s:-1,hp:[-.1,.62,0],kn:[-.25,.42,.1],an:[-.38,.28,.32],yaw:-.4}],turn:0};
@@ -184,7 +187,7 @@ G.buildMan=(poseName='stand',o={})=>{
   add(root,hand,[X-.16,-.06,-.1],[X+.17,.3,.08],.0068,()=>t1.set(GLV),.66);add(root,(x,y,z)=>sx(hand(x,y,z)-.0085,box(X,.1,.04,.05,.032,.03,.014)(x,y,z),.008),[X-.12,.03,-.02],[X+.12,.17,.09],.0068,()=>t1.set(GDK),.5);
   add(root,(x,y,z)=>{const r=hyp(x-X,z),R=mix(.06,.09,clamp((.03-y)/.09,0,1));return sx(Math.abs(r-R)-.0085,Math.max(-y-.06,y-.03),.01)},[X-.13,-.1,-.13],[X+.13,.06,.13],.0075,()=>t1.set(GLV),.62);add(root,(x,y,z)=>hyp(hyp(x-X,z)-.0885,y+.054)-.0125,[X-.13,-.1,-.13],[X+.13,0,.13],.007,()=>t1.set(GDK),.5);tag=''}
  /* ===== build meshes, shading baked from the volumes themselves ===== */
- body.position.set(...Q.hip);if(Q.lean){/* tilt the torso about the hips */const pv=new V3(0,.65,0),e=new THREE.Euler(Q.lean,0,0);body.rotation.copy(e);body.position.add(pv.clone().sub(pv.clone().applyEuler(e)));head.rotation.x=-Q.lean*.8}else{head.rotation.set(.0,Q.turn,-.03)}
+ body.position.set(...Q.hip);if(Q.lean){/* tilt the torso about the hips */const pv=new V3(0,.65,0),e=new THREE.Euler(Q.lean,0,0);body.rotation.copy(e);body.position.add(pv.clone().sub(pv.clone().applyEuler(e)));if(Q.head){head.rotation.set(Q.head[0],Q.head[1],Q.head[2]);head.position.x+=Q.head[3];head.position.z+=Q.head[4]}else head.rotation.x=-Q.lean*.8}else{head.rotation.set(.0,Q.turn,-.03)}
  root.updateMatrixWorld(true);const inv=new Map();for(const g of[root,body,head])inv.set(g,g.matrixWorld.clone().invert());
  const big=parts.filter(p=>p.h>.0084||p.sss),v=new V3(),nrm=new V3(),w=new V3(),cen=big.map(p=>{const c=new V3((p.lo[0]+p.hi[0])/2,(p.lo[1]+p.hi[1])/2,(p.lo[2]+p.hi[2])/2).applyMatrix4(p.grp.matrixWorld);return[c,hyp(p.hi[0]-p.lo[0],p.hi[1]-p.lo[1],p.hi[2]-p.lo[2])/2]});
  const scene=(q,near)=>{let d=1;for(const i of near){const p=big[i];w.copy(q).applyMatrix4(inv.get(p.grp));d=Math.min(d,p.f(w.x,w.y,w.z))}return d};
