@@ -26,32 +26,43 @@ G.buildTraffic=(scene,bike)=>{G.gates=G.gates||[];
  for(const c of G.cards)folk(c.s+7,(c.cam[1]>0?-1:1)*6.4,pk++%6);for(const r of G.roads)if(r.exit)folk(r.s0+52,(r.i%2?1:-1)*6.2,pk++%6);
  G.stalls.forEach(([,s,u],i)=>folk(s-.4,u+Math.sign(u)*.35,[0,5,2,4,5,1,0][i%7],0,1));
  const T=G.traffic={veh,ppl,next:3,near:null,waves:0};
- T.reset=()=>{for(const v of veh){v.on=false;v.o.visible=false}T.next=2.5;for(const p of ppl)p.met=0};
+ T.reset=()=>{T.hit=null;for(const v of veh){v.on=false;v.o.visible=false}T.next=2.5;for(const p of ppl)p.met=0};
  const V=new THREE.Vector3();
+ /* move one vehicle along its road */
+ const roll=(v,dt)=>{const nx=G.ahead(v.road,v.s,Math.max(0,v.v*dt),v.dir);if((nx.s>=nx.road.s1&&nx.dir>0&&!(nx.road.jn&&nx.road.jn[1]))||(nx.s<=nx.road.s0&&nx.dir<0&&!(nx.road.jn&&nx.road.jn[0]))){v.on=false;v.o.visible=false;return false}v.road=nx.road;v.dir=nx.dir;v.s=v.v<0?clamp(v.s+v.v*v.dir*dt,v.road.s0,v.road.s1):nx.s;const q=G.at(v.s),q2=G.ahead(v.road,v.s,3,v.dir),u=v.u*v.dir,x=q.x+Math.cos(q.h)*u,z=q.z+Math.sin(q.h)*u;v.o.position.set(x,q.y+.02,z);let e=q2.h-v.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));v.yaw+=e*(v.init?1:1-Math.exp(-6*dt));const pt=Math.atan2(q2.y-q.y,3);v.pit=mix(v.pit,pt,v.init?1:.1);v.init=0;
+   v.o.rotation.set(0,-v.yaw,0);v.o.rotateX(v.pit);if(v.spin)v.spin(v.v*dt);
+  return true};
+ /* a friend who sits behind me sees the same traffic as I do */
+ T.pack=()=>veh.map((v,i)=>v.on?[i,G.roads.indexOf(v.road),Math.round(v.s*10)/10,v.dir,Math.round(v.u*100)/100,Math.round(v.v*10)/10]:0).filter(Boolean);
+ T.show=l=>{if(!Array.isArray(l))return;const seen=new Set();for(const q of l.slice(0,veh.length)){if(!Array.isArray(q)||q.length<6||!q.every(x=>typeof x==='number'&&isFinite(x)))continue;const v=veh[q[0]],r=G.roads[q[1]];if(!v||!r)continue;seen.add(v);const s=clamp(q[2],r.s0,r.s1);if(!v.on||v.road!==r||Math.abs(v.s-s)>9){const a=G.at(s);Object.assign(v,{on:true,road:r,s,yaw:a.h+(q[3]<0?Math.PI:0),said:2,flash:0,stall:0,init:1});v.o.visible=true}v.dir=q[3]<0?-1:1;v.er=s-v.s;v.u=clamp(q[4],-6,6);v.v=clamp(q[5],-5,25)}for(const v of veh)if(v.on&&!seen.has(v)){v.on=false;v.o.visible=false}};
+ T.glide=dt=>{for(const v of veh)if(v.on){const e=(v.er||0)*Math.min(1,dt*4);v.er=(v.er||0)-e;v.s=clamp(v.s+e,v.road.s0,v.road.s1);roll(v,dt)}};
  /* returns a speed limit for the rider if somebody is in the way */
  T.step=(dt,t,b,wave,say,snd)=>{
-  let block;T.near=null;let nd=1e9;
+  let block;T.near=null;T.shy=false;T.hit=null;let nd=1e9;
   if((T.next-=dt)<0){T.next=3.2+rnd()*4.2;const free=veh.filter(v=>!v.on);if(free.length&&!b.done){const v=free[Math.floor(rnd()*free.length)],a=G.ahead(b.road,b.s,190,b.dir);if(!a.road.exit&&Math.min(a.road.s1-a.s,a.s-a.road.s0)>16&&Math.hypot(a.x-b.p.x,a.z-b.p.z)>80&&!veh.some(q=>q.on&&q.road===a.road&&Math.abs(q.s-a.s)<26)){Object.assign(v,{on:true,road:a.road,dir:-a.dir,s:a.s,v:v.sp,said:0,toot:0,stall:0,yaw:a.h+Math.PI,u:-1.75,flash:0,init:1});v.o.visible=true}}}
   for(const v of veh){if(!v.on)continue;
    if(v.init){const q=G.at(v.s),u=v.u*v.dir;v.o.position.set(q.x+Math.cos(q.h)*u,q.y,q.z+Math.sin(q.h)*u)}
    let vt=v.sp;const dx=v.o.position.x-b.p.x,dz=v.o.position.z-b.p.z,dist=Math.hypot(dx,dz),fx=Math.sin(b.yaw),fz=-Math.cos(b.yaw),al=dx*fx+dz*fz,lat=dx*Math.cos(b.yaw)+dz*Math.sin(b.yaw);
-   const fwd=al>0&&!v.init,gap=al-v.len-1,touch=Math.abs(lat)<v.hw+.5;
-   if(fwd&&dist<45&&b.u*b.dir>-.2&&v.road===b.road&&v.dir!==b.dir){v.uT=-2.35;vt=Math.min(vt,Math.max(0,gap*.5));if(v.said<1&&dist<34){v.said=1;snd.horn(v.name);say('Keep left',v.o,v.name==='truck'?3.6:2.6)}}else v.uT=-1.75;
-   if(fwd&&touch&&gap<16){block=Math.min(block??99,Math.max(0,(gap-1)*.7),20);vt=Math.min(vt,Math.max(0,gap*.35));if(v.v<.4)v.stall+=dt}
+   const fwd=al>0&&!v.init,gap=al-v.len-1,touch=Math.abs(lat)<v.hw+.5,facing=Math.cos(v.yaw-b.yaw)<-.2,slow=b.vf<3.2||!!b.turn;
+   if(facing&&al>-2&&dist<62&&v.road===b.road)T.shy=true;
+   if(fwd&&dist<45&&b.u*b.dir>-.2&&v.road===b.road&&v.dir!==b.dir){v.uT=-2.35;T.shy=true;/* he brakes for you, but a truck does not stop in a moment */vt=Math.min(vt,slow?Math.max(0,gap*.5):mix(v.sp*.5,v.sp,clamp((gap-3)/15,0,1)));if(v.said<1&&dist<42){v.said=1;snd.horn(v.name);say(['Keep left!','Side! Side!','Left mein chalo!'][T.warn=((T.warn||0)+1)%3],v.o,v.name==='truck'?3.6:2.6)}}else v.uT=-1.75;
+   /* measured along the road, so that a bend never counts as a hit */const same=v.road===b.road,ra=same?(v.s-b.s)*b.dir:al,rl=same?v.u*v.dir-b.u:lat;if(facing&&!slow&&!v.init&&!b.mercy&&ra<v.len+.62&&ra>-v.len*.8&&Math.abs(rl)<v.hw+(v.name==='bike'?.5:.34)&&dist<v.len+1.6&&v.v+b.vf>3&&Math.abs(v.o.position.y-b.vis)<2){T.hit=v;return}
+   if(fwd&&touch&&gap<16&&(slow||!facing)){block=Math.min(block??99,Math.max(0,(gap-1)*.7),20);vt=Math.min(vt,Math.max(0,gap*.35));if(v.v<.4)v.stall+=dt}
    for(const g of G.gates)if(g.closed&&g.road===v.road){const e=(g.s-v.s)*v.dir;if(e>g.pad-3&&e<g.pad+26)vt=Math.min(vt,Math.max(0,(e-g.pad-v.len)*.7))}
    if(v.stall>1&&touch&&gap<11&&gap>-6){vt=-2.6;block=Math.max(block??0,gap>1.5?2:0)}else if(!touch)v.stall=0;
    v.v+=clamp(vt-v.v,-7*dt,2.4*dt);v.u=mix(v.u,v.uT||-1.75,1-Math.exp(-1.6*dt));
-   const nx=G.ahead(v.road,v.s,Math.max(0,v.v*dt),v.dir);if((nx.s>=nx.road.s1&&nx.dir>0&&!(nx.road.jn&&nx.road.jn[1]))||(nx.s<=nx.road.s0&&nx.dir<0&&!(nx.road.jn&&nx.road.jn[0]))){v.on=false;v.o.visible=false;continue}v.road=nx.road;v.dir=nx.dir;v.s=v.v<0?clamp(v.s+v.v*v.dir*dt,v.road.s0,v.road.s1):nx.s;const q=G.at(v.s),q2=G.ahead(v.road,v.s,3,v.dir),u=v.u*v.dir,x=q.x+Math.cos(q.h)*u,z=q.z+Math.sin(q.h)*u;v.o.position.set(x,q.y+.02,z);let e=q2.h-v.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));v.yaw+=e*(v.init?1:1-Math.exp(-6*dt));const pt=Math.atan2(q2.y-q.y,3);v.pit=mix(v.pit,pt,v.init?1:.1);v.init=0;
-   v.o.rotation.set(0,-v.yaw,0);v.o.rotateX(v.pit);if(v.spin)v.spin(v.v*dt);
+   if(!roll(v,dt))continue;
    if((al<-22&&dist>30)||dist>330){v.on=false;v.o.visible=false}
    if(al>2&&dist<42&&dist<nd){nd=dist;T.near=v}
    if(wave>.5&&al>-2&&dist<46&&v.said<2){v.said=2;v.flash=1.1;T.waves++;snd.horn(v.name,1);say(['Namaste!','Safe ride, bhai!','Julley!','Aram se!'][T.waves%4],v.o,v.name==='truck'?3.5:2.5)}
    if(v.flash>0){v.flash-=dt;const on=Math.sin(v.flash*22)>0,w=v.name==='truck'?.82:v.name==='jeep'?.66:.56,y=v.name==='truck'?1.05:.95,zf=-v.len-(v.name==='truck'?-.05:.0);if(v.name!=='bike'){for(const[m,s]of[[fl,1],[fl2,-1]]){m.visible=on&&v.flash>0;V.set(s*w,y,v.name==='truck'?-3.3:v.name==='jeep'?-2.05:-1.72);v.o.localToWorld(V);m.position.copy(V)}}}}
+  T.folk(dt,t,b,wave,say,snd,nd);
+  return block};
+ T.folk=(dt,t,b,wave,say,snd,nd=1e9)=>{
   for(const p of ppl){const dx=p.g.position.x-b.p.x,dz=p.g.position.z-b.p.z,d=Math.hypot(dx,dz);p.g.visible=d<200;if(p.hd&&p.g.visible){const lo=d>26?1:0;if(p.lo!==lo){p.lo=lo;for(const m of[p.b,p.a,p.hd])m.geometry=m.userData.pl[lo]}}if(d>60)continue;if(p.hd){const br=Math.sin(t*1.7+p.ph);p.b.scale.set(1+br*.006,1+br*.004,1+br*.012);p.hd.position.y=1.22+br*.005;const tf=Math.atan2(-dx,-dz)+Math.PI;let he=Math.atan2(Math.sin(tf-p.g.rotation.y),Math.cos(tf-p.g.rotation.y));he=d<34?clamp(he,-1.05,1.05):Math.sin(t*.5+p.ph)*.5;p.hy=mix(p.hy||0,he,.07);p.hd.rotation.set(Math.sin(t*.9+p.ph)*.03-(p.w||0)*.06,p.hy,Math.sin(t*.7+p.ph*2)*.05+(p.w||0)*Math.sin(t*4+p.ph)*.05);p.b.rotation.z=Math.sin(t*.8+p.ph)*.012}const al=dx*Math.sin(b.yaw)-dz*Math.cos(b.yaw);
    if(al>1&&d<34&&d<nd){nd=d;T.near=p}
    if(!p.met&&wave>.5&&al>-1&&d<38){p.met=1;p.t=3.2;T.waves++;snd.hey();if(p.stall||T.waves%2){G.love&&G.love.kiss(p,b);say('Mwah!',p.g,2.3)}else say(['Namaste!','Hello!','Namaste ji!','Tashi delek!'][T.waves%4],p.g,2.3)}
    p.t=Math.max(0,p.t-dt);p.w=mix(p.w,p.t>0||(d<26&&p.ph>4)?1:0,.08);const k=p.w;p.a.rotation.set(0,0,mix(-2.95,-.35+Math.sin(t*8+p.ph)*.42,k));p.g.position.y+=0;
-   /* turn to look at the rider */ const f=Math.atan2(-dx,-dz)+Math.PI;let e=Math.atan2(Math.sin(f-p.g.rotation.y),Math.cos(f-p.g.rotation.y));if(d<40)p.g.rotation.y+=e*.05}
-  return block};
+   /* turn to look at the rider */ const f=Math.atan2(-dx,-dz)+Math.PI;let e=Math.atan2(Math.sin(f-p.g.rotation.y),Math.cos(f-p.g.rotation.y));if(d<40)p.g.rotation.y+=e*.05}};
  return T};
 }

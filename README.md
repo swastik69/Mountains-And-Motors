@@ -94,6 +94,13 @@ These are toy versions of real places, drawn from their feeling. They are not ma
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%"><img src="docs/images/pillion.jpg" alt="The view over a friend's shoulder"><br><b>The back seat.</b> Some days you don't want to ride, only to go along. Sit behind a friend and look at the hills.</td>
+<td width="50%"><img src="docs/images/crash.jpg" alt="Three riders sit on the road seeing stars"><br><b>Left side, please!</b> Ride into someone who comes the other way and everybody falls over. Nobody gets hurt. You will hear about it, though.</td>
+</tr>
+</table>
+
 There are yaks, goats that take their time crossing, monkeys on the walls, and one red panda hiding on every ride. A whistled tune plays in the films and the menu, then goes soft when you start riding.
 
 ## The view from the seat
@@ -118,9 +125,13 @@ There are yaks, goats that take their time crossing, monkeys on the walls, and o
 | Map | Tap the small map | M |
 | Look around | Drag the view | Drag the view |
 
+**First time:** choose your rider, a man or a woman, and type your name. The game remembers it on your phone. To change it, tap your name in the menu.
+
 **Play:** open [the game](https://swastik69.github.io/Mountains-And-Motors/). No account, no sign-in.
 
 **Ride with friends:** tap **Friends** in the menu, type your name and tap **Make a room**. Send the five-number code to your friends. They open the same link, tap **Friends** and type it in. Up to ten can ride together.
+
+**Sit behind a friend:** tick **Sit behind a friend (pillion)** before you join, or tap **Sit behind** next to a name in the friends list. You see the ride over their shoulder, stop where they stop, and travel along to other places. One friend fits behind each rider.
 
 **Talk while you ride:** tap the microphone, next to the friends button. It is off until you tap it, and one more tap turns it off. The engine and the music go quiet while a friend speaks. Earphones sound best.
 
