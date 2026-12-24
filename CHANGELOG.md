@@ -5,6 +5,8 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 Up to 0.14 the game was called *Ghat Rider*.
 
 ## 1.4.0 · 24 December 2026 · Closer together
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/75efe5d0c1a8d8d171773c298caa4866c49fa46f) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/75efe5d0c1a8d8d171773c298caa4866c49fa46f.zip)
+
 - Phones in a room now connect straight to each other. In tests with the same uneven internet, friends are drawn 185 ms behind instead of 380 ms, and they glide instead of jerking
 - Talk while you ride. The microphone is off until you tap it, and any friend can be muted
 - A few seconds without signal no longer throws a rider out of the room
