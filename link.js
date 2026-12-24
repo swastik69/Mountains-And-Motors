@@ -24,10 +24,12 @@ G.makeLink=({me,send,place,text=()=>{},ctx,state=()=>{}})=>{const P=new Map();le
  const good=p=>!!p&&p.open&&p.heard&&now()-p.last<2600;
  const tick=setInterval(()=>{const T=now();for(const p of[...P.values()]){if(p.no){if(T-p.born>60000){p.tries=TRY-1;p.no=false;if(me()<p.id)offer(p.id,p);else p.born=T}continue}beat(p);if(p.open?T-p.last>7000&&T-p.born>9000:T-p.born>(p.idle?16000:13000))again(p)}
   if(rest&&T>rest){rest=0;if(track){track.stop();track=null}}},1000);
- const hidden=()=>{if(track)track.enabled=talk&&!document.hidden};document.addEventListener('visibilitychange',hidden);
- return{pack,good:id=>good(P.get(id)),none:id=>!!(P.get(id)||{}).no,get talk(){return talk},
+ /* a call takes the microphone away. Ask for it again when the rider is back */const back=async()=>{if(dead||!talk||document.hidden||track&&track.readyState!=='ended')return;try{await api.mic(true)}catch(_){}},hidden=()=>{if(track)track.enabled=talk&&!document.hidden;back()};document.addEventListener('visibilitychange',hidden);
+ const api={pack,good:id=>good(P.get(id)),none:id=>!!(P.get(id)||{}).no,get talk(){return talk},
   /* who is in the room now */
   sync(ids){for(const[id,p]of P)if(!ids.includes(id)){drop(p);P.delete(id)}for(const id of ids)if(!P.has(id)&&me()&&me()<id)offer(id)},
+  /* the room is back, perhaps over another network: try every broken line again now */
+  kick(){for(const p of[...P.values()])if(!good(p)&&now()-p.born>2500){p.tries=0;p.no=false;again(p)}},
   reset(){for(const p of P.values())drop(p);P.clear()},
   async note(id,d){if(dead||!d)return;try{if(typeof d.o==='string'){const old=P.get(id);if(old)drop(old);const p=make(id,d.n,old);await p.pc.setRemoteDescription({type:'offer',sdp:d.o});voiceOn(p);const a=await p.pc.createAnswer();if(p.gone)return;await p.pc.setLocalDescription({type:'answer',sdp:a.sdp});send(id,{n:p.n,a:speech(a.sdp)});p.ready=1;for(const c of p.wait.splice(0))p.pc.addIceCandidate(c).catch(()=>{});return}
    if(d.r!==undefined){const p=P.get(id);if(me()<id&&(!p||p.n===d.r||p.no)){if(p)drop(p);offer(id,p)}return}
@@ -36,10 +38,10 @@ G.makeLink=({me,send,place,text=()=>{},ctx,state=()=>{}})=>{const P=new Map();le
   tell(k,every){let b=null;const T=now();for(const p of P.values()){if(!p.open||p.dc.readyState!=='open'||p.dc.bufferedAmount>2000||T-p.sent<every(p.id))continue;b=b||pack(k);p.sent=T;try{p.dc.send(b)}catch(_){}}},
   /* a few words for one friend, such as what comes towards us */
   note1(id,o){const p=P.get(id);if(p&&p.open&&p.dc.readyState==='open'&&p.dc.bufferedAmount<4000)try{p.dc.send(JSON.stringify(o))}catch(_){}},
-  async mic(on){if(on){rest=0;if(!track||track.readyState==='ended'){const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});if(dead){s.getTracks().forEach(t=>t.stop());return false}track=s.getAudioTracks()[0]}talk=true}else{talk=false;rest=now()+45000}hidden();for(const p of P.values())if(p.tx)p.tx.replaceTrack(talk?track:null).catch(()=>{});return talk},
+  async mic(on){if(on){rest=0;if(!track||track.readyState==='ended'){const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});if(dead){s.getTracks().forEach(t=>t.stop());return false}track=s.getAudioTracks()[0];track.onended=()=>setTimeout(back,400)}talk=true}else{talk=false;rest=now()+45000}hidden();for(const p of P.values())if(p.tx)p.tx.replaceTrack(talk?track:null).catch(()=>{});return talk},
   /* who is speaking: true for a moment after each word */
   loud(id){const p=P.get(id);if(!p||!p.rx||p.mute)return false;const T=now();if(T-(p.lt||0)>120){p.lt=T;let l=0;try{const q=p.rx.getSynchronizationSources()[0];if(q&&performance.timeOrigin+T-q.timestamp<700||q&&T-q.timestamp<700&&q.timestamp<T+50)l=q.audioLevel||0}catch(_){}if(l>.015)p.lvl=T}return T-p.lvl<550&&p.lvl>0},
   mute(id,v){const p=P.get(id);if(!p)return;p.mute=v;if(p.vol)p.vol.gain.value=v?0:1.5;else if(p.el&&!p.src)p.el.muted=v},muted:id=>!!(P.get(id)||{}).mute,
   close(){dead=true;clearInterval(tick);document.removeEventListener('visibilitychange',hidden);for(const p of P.values())drop(p);P.clear();if(track){track.stop();track=null}talk=false},
-  get peers(){return P}}};
+  get peers(){return P}};return api};
 }

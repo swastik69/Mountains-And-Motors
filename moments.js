@@ -46,8 +46,8 @@ G.buildMoments=(scene,cam)=>{
  const cv=document.createElement('canvas');cv.width=cv.height=64;{const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'#ffffffcc');g.addColorStop(.5,'#ffffff55');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,64,64)}
  const stx=new THREE.CanvasTexture(cv),steam=Array.from({length:9},(_,i)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:stx,transparent:true,depthWrite:false,opacity:0}));m.renderOrder=6;cup.add(m);return m});
  /* e: how far the stop view is in (0..1), sip: 0..1 while drinking, level: what is left */
- G.animCup=(t,e,sip,level)=>{cup.visible=e>.35;if(!cup.visible)return;const u=sst(.35,1,e),k=Math.sin(Math.PI*clamp(sip,0,1)),l=sst(0,.75,k);
-  cup.position.set(mix(.185,.03,l),mix(-.42,-.098,u)+l*.055+Math.sin(t*1.3)*.0025,mix(-.42,-.25,l));cup.rotation.set(l*.85,mix(-.12,0,l),mix(.05,.0,l));
+ G.animCup=(t,e,sip,level,up=0)=>{cup.visible=e>.35;if(!cup.visible)return;const u=sst(.35,1,e),k=Math.sin(Math.PI*clamp(sip,0,1)),l=sst(0,.75,k);
+  cup.position.set(mix(.185,.03,l),mix(-.42,-.098,u)+l*.055+Math.sin(t*1.3)*.0025,mix(-.42,-.25,l));cup.rotation.set(l*.85,mix(-.12,0,l),mix(.05,.0,l));if(up>0){/* cheers: the glass goes out to the friend */cup.position.x=mix(cup.position.x,.075,up);cup.position.y=mix(cup.position.y,-.045,up);cup.position.z=mix(cup.position.z,-.56,up);cup.rotation.x=mix(cup.rotation.x,-.12,up)}
   const h=Math.max(.03,level);chai.scale.y=h;chai.position.y=-.052+.0425*h;foam.position.y=-.052+.085*h+.001;const w=mix(.84,1,h);foam.scale.set(w,1,w);
   steam.forEach((m,i)=>{const p=(t*.3+i/9)%1;m.position.set(Math.sin(t*1.1+i*2.1+p*4)*.012*(1+p*2),.055+p*.17,-.005);const z=.03+p*.075;m.scale.set(z,z*1.35,1);m.material.opacity=Math.sin(p*Math.PI)*.42*(level>.04?1:.25)*(1-l*.7)})};
 
