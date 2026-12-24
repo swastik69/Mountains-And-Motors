@@ -4,6 +4,14 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.2.0 · 24 December 2026 · Uphill and downhill
+- Two new places, North Bengal and Himachal, which makes seven
+- 66 side roads that climb or drop away from the main road and come back to it. There is no button for them: steer in, or ride past. A small board shows which way each one goes
+- A house button in the ride goes back to the main menu, and the pause card now fits small phones
+- 13 to 19 km of roads in each place, up from 10 to 12
+
+![A road going uphill](docs/images/fork.jpg)
+
 ## 1.1.0 · 24 December 2026 · A link for everyone
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/860c0ecc677d996fbc357c6e770d1f8b934ec1b2) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/860c0ecc677d996fbc357c6e770d1f8b934ec1b2.zip)
 

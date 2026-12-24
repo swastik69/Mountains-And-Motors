@@ -5,7 +5,7 @@
 <p align="center">
 <a href="https://swastik69.github.io/Mountains-And-Motors/"><b>▶ Play now</b></a> &nbsp;·&nbsp;
 <a href="#why-this-game-exists">The story</a> &nbsp;·&nbsp;
-<a href="#five-states-one-long-road">The places</a> &nbsp;·&nbsp;
+<a href="#seven-places-one-long-road">The places</a> &nbsp;·&nbsp;
 <a href="CHANGELOG.md">All versions</a>
 </p>
 
@@ -40,9 +40,13 @@ And if one day you stop playing because your bag is packed and the engine is run
 </tr>
 </table>
 
-## Five states, one long road
+## Seven places, one long road
 
-Each state has 10 to 12 km of connected roads. Turn into any of them just by riding there. At every camp, four arches lead to the other four states.
+Each place has 13 to 19 km of connected roads. Turn into any of them just by riding there. At every camp, four arches lead on to four other places.
+
+<img src="docs/images/fork.jpg" alt="A road splitting off uphill in North Bengal">
+
+Every few hundred metres, a smaller road leaves the main one. Some climb to a ridge, some drop into a valley, and all of them bring you back. There are 66. Nothing asks you to choose. If a road looks nice, turn the handlebar.
 
 <table>
 <tr>
@@ -52,6 +56,14 @@ Each state has 10 to 12 km of connected roads. Turn into any of them just by rid
 <tr>
 <td><img src="docs/images/view-kashmir.jpg" alt="Kashmir"></td>
 <td><b>Kashmir</b><br>Poplars in a straight line, saffron on both sides, shikaras on Dal lake, and the hard climb to Zoji La.</td>
+</tr>
+<tr>
+<td><img src="docs/images/view-himachal.jpg" alt="Himachal"></td>
+<td><b>Himachal</b><br>Apple valleys and wooden houses at Manali, the snow walls of Rohtang, then the golden cold desert of Spiti with a white monastery stacked on its hill.</td>
+</tr>
+<tr>
+<td><img src="docs/images/view-bengal.jpg" alt="North Bengal"></td>
+<td><b>North Bengal</b><br>Tea gardens above Kurseong, the little train going round Batasia loop, the green Teesta far below, and the windy ridge at Tumling.</td>
 </tr>
 <tr>
 <td><img src="docs/images/view-sikkim.jpg" alt="Sikkim"></td>
@@ -73,11 +85,11 @@ These are toy versions of real places, drawn from their feeling. They are not ma
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/chai.jpg" alt="A glass of chai by the road"><br><b>Chai.</b> 20 stalls. Pull over, take a sip, look at your bike.</td>
-<td width="50%"><img src="docs/images/postcard.jpg" alt="Taking a photo at Sela Pass"><br><b>Postcards.</b> 25 viewpoints, and an album to keep them in.</td>
+<td width="50%"><img src="docs/images/chai.jpg" alt="A glass of chai by the road"><br><b>Chai.</b> 28 stalls. Pull over, take a sip, look at your bike.</td>
+<td width="50%"><img src="docs/images/postcard.jpg" alt="Taking a photo at Sela Pass"><br><b>Postcards.</b> 35 viewpoints, and an album to keep them in.</td>
 </tr>
 <tr>
-<td><img src="docs/images/campfire.jpg" alt="A campfire at night"><br><b>The fire.</b> There is a camp in every state. Sit down for a while.</td>
+<td><img src="docs/images/campfire.jpg" alt="A campfire at night"><br><b>The fire.</b> There is a camp in every place. Sit down for a while.</td>
 <td><img src="docs/images/mood-night.jpg" alt="Riding at night"><br><b>The hour you like.</b> Morning, golden hour, night, mist or rain.</td>
 </tr>
 </table>
@@ -91,6 +103,7 @@ There are yaks, goats that take their time crossing, monkeys on the walls, and o
 | ![The menu](docs/images/menu.jpg) | ![Uttarakhand](docs/images/ride-uttarakhand.jpg) |
 | ![Kashmir](docs/images/ride-kashmir.jpg) | ![Kashmir at golden hour](docs/images/mood-golden.jpg) |
 | ![Sikkim](docs/images/ride-sikkim.jpg) | ![Arunachal](docs/images/ride-arunachal.jpg) |
+| ![North Bengal](docs/images/ride-bengal.jpg) | ![Himachal](docs/images/ride-himachal.jpg) |
 
 ## How to ride
 
@@ -99,6 +112,7 @@ There are yaks, goats that take their time crossing, monkeys on the walls, and o
 | Accelerate, brake | Pedals on the left | Up, Down |
 | Steer | Dial on the right | Left, Right |
 | Turn back | Tap the middle of the dial | U |
+| Back to the menu | House button | Esc, then Main menu |
 | Wave | Hand button | F |
 | Horn | Horn button | H |
 | Map | Tap the small map | M |

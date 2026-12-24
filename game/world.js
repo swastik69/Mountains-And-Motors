@@ -38,7 +38,7 @@ G.buildPath=reg=>{
  const M=reg.margin||640,fx0=Math.floor((x0-M)/FC),fz0=Math.floor((z0-M)/FC),nx=Math.ceil((x1+M)/FC)-fx0,nz=Math.ceil((z1+M)/FC)-fz0,W=nx+1,BN=W*(nz+1),B=new Float32Array(BN);
  G.bounds=[x0,x1,z0,z1];G.cx=(x0+x1)/2;G.cz=(z0+z1)/2;
  {const F=G.rivers.map(r=>{const st=Math.max(1,Math.round(6)),l=[];for(let i=0;i<r.n;i+=st)l.push(r.p[i]);l.push(r.p[r.n-1]);return{r,l}}),V={};for(const f of F)V[f.r.id]={d:0,y:0,a:0,u:0};
- for(let j=0,k=0;j<=nz;j++)for(let i=0;i<=nx;i++,k++){const x=(fx0+i)*FC,z=(fz0+j)*FC;for(const f of F){let d=1e12,m=0;const l=f.l;for(let q=0;q<l.length;q++){const dx=x-l[q][0],dz=z-l[q][2],e=dx*dx+dz*dz;if(e<d){d=e;m=q}}const v=V[f.r.id],p=l[m],a=l[Math.max(0,m-1)],b=l[Math.min(l.length-1,m+1)];v.d=Math.sqrt(d);v.a=v.d-p[3];v.y=p[1];v.u=(b[0]-a[0])*(z-p[2])-(b[2]-a[2])*(x-p[0])>0?1:-1;v.t=m/(l.length-1)}B[k]=reg.base(x,z,V)}}
+ for(let j=0,k=0;j<=nz;j++)for(let i=0;i<=nx;i++,k++){const x=(fx0+i)*FC,z=(fz0+j)*FC;for(const f of F){let d=1e12,m=0;const l=f.l;for(let q=0;q<l.length;q++){const dx=x-l[q][0],dz=z-l[q][2],e=dx*dx+dz*dz;if(e<d){d=e;m=q}}const v=V[f.r.id],p=l[m],a=l[Math.max(0,m-1)],b=l[Math.min(l.length-1,m+1)];v.d=Math.sqrt(d);v.a=v.d-p[3];v.y=p[1];v.u=(b[0]-a[0])*(z-p[2])-(b[2]-a[2])*(x-p[0])>0?1:-1;v.t=m/(l.length-1)}B[k]=reg.base(x,z,V);/* low hills and hollows for the side roads: [x, z, radius along x, along z, height] */if(reg.humps)for(const h of reg.humps){const e=((x-h[0])/h[2])**2+((z-h[1])/h[3])**2;if(e<9)B[k]+=h[4]*Math.exp(-e)}}}
  const cub=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
  const base=G.base=(x,z)=>{const u=clamp(x/FC-fx0,0,nx-.001),v=clamp(z/FC-fz0,0,nz-.001),i=u|0,j=v|0,s=u-i,t=v-j,g=(a,b)=>B[clamp(b,0,nz)*W+clamp(a,0,nx)];return cub(...[-1,0,1,2].map(q=>cub(g(i-1,j+q),g(i,j+q),g(i+1,j+q),g(i+2,j+q),s)),t)};
  const lin=(x,z)=>{const u=clamp(x/FC-fx0,0,nx-.001),v=clamp(z/FC-fz0,0,nz-.001),i=u|0,j=v|0,s=u-i,t=v-j,k=j*W+i;return mix(mix(B[k],B[k+1],s),mix(B[k+W],B[k+W+1],s),t)};
@@ -54,6 +54,8 @@ G.buildPath=reg=>{
   const sp=[],gm=(r.grade||.125)*DS;for(let k=0;k<n;k++)if(br[k]){let e=k;while(e<n-1&&(br[e+1]||br[e+2]||br[e+3]))e++;const a=Math.max(1,k-3),b=Math.min(n-2,e+3),m=(k+e)>>1;sp.push([a,b,G.riverAt(X[r.i0+m],Z[r.i0+m]).y+(r.clear??5)]);const A=Math.max(0,a-4),D=Math.min(n-1,b+4),p=yy[A],q=yy[D];for(let i=A;i<=D;i++)yy[i]=mix(p,q,(i-A)/(D-A));k=e+3}
   const blur=(R,p)=>{for(;p--;){const b=yy.slice(),ps=[0];for(let k=0;k<n;k++)ps.push(ps[k]+b[k]);for(let k=0;k<n;k++){const R2=Math.min(R,k,n-1-k);yy[k]=(ps[k+R2+1]-ps[k-R2])/(2*R2+1)}}};
   const fix=(r.jn||[]).map((j,e)=>j&&[e?n-1:0,e?n-1:0,Y[j.i]]).filter(Boolean);
+  /* a road that splits off uphill or downhill runs level with the main road until the two are well apart */
+  if(r.go)for(const e of[0,1]){const j=r.jn[e],o=j.road;for(let k=0;k<26;k++){const q=e?n-1-k:k,x=X[r.i0+q],z=Z[r.i0+q];let b=1e12,bi=j.i;for(let w=Math.max(o.i0,j.i-40);w<=Math.min(o.i1,j.i+40);w++){const d=(X[w]-x)**2+(Z[w]-z)**2;if(d<b){b=d;bi=w}}if(b>17*17)break;fix.push([q,q,Y[bi]])}}
   /* keep the climb gentle, and pass through the fixed heights (junctions, bridge decks) */
   const cone=()=>{for(let k=1;k<n;k++)yy[k]=clamp(yy[k],yy[k-1]-gm,yy[k-1]+gm);for(let k=n-2;k>=0;k--)yy[k]=clamp(yy[k],yy[k+1]-gm,yy[k+1]+gm);for(const[a,b,y]of fix)for(let k=0;k<n;k++){const d=k<a?a-k:k>b?k-b:0;yy[k]=clamp(yy[k],y-gm*1.02*d,y+gm*1.02*d)}};
   blur(r.flat||12,3);cone();for(const[a,b,m]of sp){let y=0;for(let k=a;k<=b;k++)y+=yy[k];fix.push([a,b,Math.max(m,y/(b-a+1))])}
@@ -66,6 +68,9 @@ G.buildPath=reg=>{
  /* a road that joins another shares its surface where they overlap */
  G.junctions=[];for(const r of ROADS)(r.jn||[]).forEach((j,e)=>{if(!j)return;const o=j.road,E=e?r.i1:r.i0,st=e?-1:1;let k=0;for(let i=E;i>=r.i0&&i<=r.i1&&k<30;i+=st,k++){let b=1e12,bi=0;for(let q=Math.max(o.i0,j.i-34);q<=Math.min(o.i1,j.i+34);q++){const d=(P.x[i]-P.x[q])**2+(P.z[i]-P.z[q])**2;if(d<b){b=d;bi=q}}P.y[i]=mix(P.y[bi],P.y[i],sst(5,17,Math.sqrt(b)))}
   const v=clamp(E+st*8,r.i0,r.i1),u=(P.x[v]-P.x[j.i])*Math.cos(P.h[j.i])+(P.z[v]-P.z[j.i])*Math.sin(P.h[j.i]);G.junctions.push({r,e,o,i:j.i,E,st,side:Math.sign(u)||1,x:P.x[j.i],y:P.y[j.i],z:P.z[j.i]})});
+ /* does a side road climb or drop, seen from the end where you turn in? */
+ for(const j of G.junctions){if(!j.r.go)continue;const n=j.r.i1-j.r.i0,f=q=>P.y[clamp(j.E+j.st*Math.round(q*n),j.r.i0,j.r.i1)]-P.y[j.E],a=f(.22),b=f(.38);j.go=a>2&&b>2?'up':a<-2&&b<-2?'down':j.r.go}
+ G.goFrom=(r,dir)=>{const j=G.junctions.find(j=>j.r===r&&j.e===(dir>0?0:1));return j?j.go:r.go};
  /* the natural land is nudged so that it meets the roads */
  {const dl=new Float32Array(BN),dw=new Float32Array(BN),R=6;for(let i=0;i<N;i+=5){if(BR[i])continue;const u=P.x[i]/FC-fx0,v=P.z[i]/FC-fz0,a=Math.round(u),b=Math.round(v),d=P.y[i]-lin(P.x[i],P.z[i]);for(let q=-R;q<=R;q++)for(let w=-R;w<=R;w++){const I=a+w,J=b+q;if(I<0||J<0||I>nx||J>nz)continue;const e=((I-u)**2+(J-v)**2)*FC*FC,k=Math.exp(-e/3600);dl[J*W+I]+=k*d;dw[J*W+I]+=k}}for(let k=0;k<BN;k++)B[k]+=dl[k]/(dw[k]+.35)}
  G.minY=1e9;for(let i=0;i<N;i++)G.minY=Math.min(G.minY,P.y[i]);
@@ -82,7 +87,7 @@ G.buildPath=reg=>{
   const h=P.h[bi],fx=Math.sin(h),fz=-Math.cos(h),dx=x-P.x[bi],dz=z-P.z[bi],al=clamp(dx*fx+dz*fz,-DS,DS);let j=clamp(bi+(al>0?1:-1),0,N-1);if(rid[j]!==rid[bi])j=bi;
   nr.u=dx*Math.cos(h)+dz*Math.sin(h);nr.d=Math.abs(nr.u);const q=Math.sqrt(b);if(q>nr.d+DS*1.6)nr.d=q;nr.s=bi*DS+(j===bi?0:al);nr.y=mix(P.y[bi],P.y[j],Math.abs(al)/DS);nr.i=bi;return nr};
  /* riding distance to the camp from anywhere, over the shortest roads */
- {const pts=ROADS.map(()=>[]),links=[];for(const j of G.junctions){const a={i:j.E,d:1e9},b={i:j.i,d:1e9};pts[j.r.i].push(a);pts[j.o.i].push(b);links.push([a,b])}const e=G.junctions.find(j=>j.r.exit);if(e){const c={i:e.i,d:0};pts[e.o.i].push(c)}for(let q=0;q<8;q++){for(const l of pts)for(const a of l)for(const b of l)a.d=Math.min(a.d,b.d+Math.abs(a.i-b.i)*DS);for(const[a,b]of links)a.d=b.d=Math.min(a.d,b.d)}G.toCamp=(r,s)=>{let m=1e9;for(const p of pts[r.i])m=Math.min(m,p.d+Math.abs(s-p.i*DS));return m}}
+ {const pts=ROADS.map(()=>[]),links=[];for(const j of G.junctions){const a={i:j.E,d:1e9},b={i:j.i,d:1e9};pts[j.r.i].push(a);pts[j.o.i].push(b);links.push([a,b])}const e=G.junctions.find(j=>j.r.exit);if(e){const c={i:e.i,d:0};pts[e.o.i].push(c)}for(let q=0;q<40;q++){for(const l of pts)for(const a of l)for(const b of l)a.d=Math.min(a.d,b.d+Math.abs(a.i-b.i)*DS);for(const[a,b]of links)a.d=b.d=Math.min(a.d,b.d)}G.toCamp=(r,s)=>{let m=1e9;for(const p of pts[r.i])m=Math.min(m,p.d+Math.abs(s-p.i*DS));return m}}
  /* ---- what stands on each side: looked up from the land itself ---- */
  const vil=G.villages=(reg.villages||[]).map(v=>{const r=G.road(v.road),s=r.s0+(v.t!==undefined?v.t*r.len:v.s),q=G.at(s);return{...v,r,s,x:q.x,z:q.z,y:q.y,h:q.h,half:(v.len||90)/2}});
  for(let i=0;i<N;i++){const h=P.h[i],cx=Math.cos(h),cz=Math.sin(h),r=ROADS[rid[i]];for(const sd of[-1,1]){let k='meadow';const f=u=>lin(P.x[i]+cx*u*sd,P.z[i]+cz*u*sd)-P.y[i],a=f(16)*.6+f(34)*.4,g=reg.steep||1;
@@ -94,7 +99,7 @@ G.buildPath=reg=>{
  /* waterfalls that cross the road: rock on one side, the drop on the other */
  G.falls=(reg.falls||[]).map(f=>{const r=G.road(f.road),s=r.s0+Math.round(f.t*r.len/2)*2,q=G.at(s),sd=f.side||(lin(q.x+Math.cos(q.h)*30,q.z+Math.sin(q.h)*30)>lin(q.x-Math.cos(q.h)*30,q.z-Math.sin(q.h)*30)?1:-1);over(r,s-30,s+30,sd<0?'up':'drop',sd<0?'drop':'up');return{name:f.name,s,side:sd,x:q.x,y:q.y,z:q.z,h:q.h,H:f.H||21,r}});
  /* no walls or drops where a road branches off */
- for(const j of G.junctions){for(let i=j.i-9;i<=j.i+9;i++)if(i>=j.o.i0&&i<=j.o.i1&&!BR[i])(j.side<0?kL:kR)[i]='meadow';for(let k=0;k<10;k++){const i=j.E+j.st*k;if(i>=j.r.i0&&i<=j.r.i1&&!BR[i])kL[i]=kR[i]='meadow'}}
+ for(const j of G.junctions){for(let i=j.i-9;i<=j.i+9;i++)if(i>=j.o.i0&&i<=j.o.i1&&!BR[i])(j.side<0?kL:kR)[i]='meadow';if(j.r.go)for(let k=0;k<28;k++){const i=j.E+j.st*k;let b=1e12,bi=j.i;for(let q=Math.max(j.o.i0,j.i-30);q<=Math.min(j.o.i1,j.i+30);q++){const d=(P.x[i]-P.x[q])**2+(P.z[i]-P.z[q])**2;if(d<b){b=d;bi=q}}if(b>21*21)break;if(!BR[bi])(j.side<0?kL:kR)[bi]='meadow';kL[i]=kR[i]='meadow'}for(let k=0;k<10;k++){const i=j.E+j.st*k;if(i>=j.r.i0&&i<=j.r.i1&&!BR[i])kL[i]=kR[i]='meadow'}}
  for(const r of ROADS)for(const e of[0,1])if(!(r.jn&&r.jn[e]))for(let k=0;k<8;k++){const i=e?r.i1-k:r.i0+k;if(!BR[i])kL[i]=kR[i]='meadow'}
  /* very short changes only make a mess */
  for(const A of[kL,kR])for(const r of ROADS)for(let i=r.i0+1;i<r.i1;){let e=i;while(e<r.i1&&A[e+1]===A[i])e++;if(e-i<4&&i>r.i0+1&&e<r.i1-1&&!BR[i]&&A[i]!=='meadow')for(let k=i;k<=e;k++)A[k]=A[i-1];i=e+1}
@@ -112,6 +117,9 @@ G.buildPath=reg=>{
  G.onBridge=s=>!!BR[idx(s)];
  G.solid=[];/* round places kept clear: [x,z,radius] */{const e=ROADS.find(r=>r.exit);if(e){const i=e.i0;G.campAt=[P.x[i],P.y[i],P.z[i]];G.solid.push([P.x[i],P.z[i],24])}}for(const q of reg.clear||[])G.solid.push(q);
  G.free=(x,z)=>{if(G.riverAt(x,z).a<2.5)return false;for(const q of G.solid)if((x-q[0])**2+(z-q[1])**2<q[2]*q[2])return false;for(const f of G.falls){const dx=x-f.x,dz=z-f.z;if(dx*dx+dz*dz>2500)continue;const a=dx*Math.sin(f.h)-dz*Math.cos(f.h),u=(dx*Math.cos(f.h)+dz*Math.sin(f.h))*f.side;if(Math.abs(a)<6.5&&u>-40&&u<20)return false}return true};
+ /* level ground for big things: [x, z, radius, height]. A height of 'road' is worked out from the road around it */
+ G.pads=(reg.pads||[]).map(([x,z,r,y])=>{if(y==='road'){let a=0,n=0;for(let i=0;i<N;i+=3){const d=Math.hypot(P.x[i]-x,P.z[i]-z);if(d<r+42){a+=P.y[i];n++}}y=n?a/n-.35:base(x,z)}else if(y==null)y=base(x,z);G.solid.push([x,z,r]);return[x,z,r,y]});
+ G.isDry=(x,z)=>!!reg.dry&&z+noise(x*.01,z*.01)*40<(reg.dry[0]+reg.dry[1])/2;
  G.blocked=()=>false;G.jumps=[];
  /* ---- height of the land ---- */
  const prof=(a,b,e)=>{if(e<=0)return 0;const m=e<1.6?0:e-1.6;return a>=0?Math.min(m,11)*a+clamp(m-11,0,45)*b:Math.max(-150,Math.min(m,24)*a+clamp(m-24,0,1e9)*b)};
@@ -122,6 +130,7 @@ G.buildPath=reg=>{
   const r=G.riverAt(x,z),a=r.a;if(a<44&&(e>0)){let w;if(a<0)w=r.y-1.1-Math.min(2.6,-a*.35);else{const k=r.r&&r.r.cliff||1.7;w=Math.max(Math.min(h,r.y-1.1+a*k),r.y-1.1+Math.min(a*.6,2.6))}h=mix(h,w,e)}return h};
  const cal={D:0,steep:0};
  const calc=(x,z,list)=>{const n=list.length?G.nearest(x,z,list):null,D=n?n.d:1e3;let bs=base(x,z);const hi=bs-G.minY;bs+=(noise(x*.021,z*.021)*2.6+noise(x*.06+9,z*.06)*.9)*(reg.rough1??1);
+  for(const q of G.pads){const e=Math.hypot(x-q[0],z-q[1]);if(e<q[2]+16){const v=mix(bs,q[3],sst(q[2]+16,q[2],e));if(D>9){cal.D=D;cal.steep=0;return mix(v,n&&D<14?n.y:v,sst(14,9,D))}bs=v}}
   if(D>92||!n){cal.D=D;cal.steep=0;return water(bs,x,z,D)}
   const ny=n.y,i0=n.i,on=BR[i0];let w=0,h=0,steep=0,hy=0;
   for(const i of list){if(i&1||BR[i])continue;const dx=x-P.x[i],dz=z-P.z[i],d2=dx*dx+dz*dz+1;if(d2>6400)continue;const wi=1/(d2*d2*d2),d=Math.sqrt(d2),hh=P.h[i],r=dx*Math.cos(hh)+dz*Math.sin(hh)>0,a=r?raw[2][i]:raw[0][i],b=r?raw[3][i]:raw[1][i];w+=wi;h+=wi*(P.y[i]+prof(a,b,d-5.2));hy+=wi*P.y[i];steep+=wi*Math.abs(a)}

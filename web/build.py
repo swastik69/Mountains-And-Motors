@@ -18,7 +18,7 @@ open(f'{P}/THIRD-PARTY-LICENSES.txt','w').write(lic)
 for d in(D,A):
     for f in os.listdir(d):
         if f!='build.py':shutil.copy(f'{d}/{f}',f'{P}/{f}')
-t='Ride calm, dreamy mountain roads through Uttarakhand, Kashmir, Sikkim, Arunachal and Meghalaya, alone or with up to nine friends. Turn into any road, stop for chai and photos, and travel on from the bonfire at each camp.'
+t='Ride calm, dreamy mountain roads through Kashmir, Himachal, Uttarakhand, North Bengal, Sikkim, Arunachal and Meghalaya, alone or with up to nine friends. Turn into any road, uphill or downhill, stop for chai and photos, and travel on from the bonfire at each camp.'
 if not ROOMS:t=t.replace(', alone or with up to nine friends','')
 head=f'''<meta name="description" content="{t}">
 <meta property="og:title" content="Mountains &amp; Motors">
@@ -46,7 +46,7 @@ if not ROOMS:
     one(r'content="shot-1\.jpg"',f'content="{LINK}shot-1.jpg"');one(r'<meta property="og:type" content="website">',f'<meta property="og:type" content="website">\n<meta property="og:url" content="{LINK}">\n<meta name="twitter:card" content="summary_large_image">')
     open(f'{P}/pwa.css','a').write('/* this address has no room server */#mates{display:none!important}\n')
 open(f'{P}/index.html','w').write(h)
-shots=[{'src':f'shot-{i}.jpg','sizes':'1280x592','type':'image/jpeg','label':l,**x} for i,l in((1,'Choose where to ride'),(2,'Ride through five mountain states'),(3,'Villagers wave you off')) for x in({},{'form_factor':'wide'})]
+shots=[{'src':f'shot-{i}.jpg','sizes':'1280x592','type':'image/jpeg','label':l,**x} for i,l in((1,'Choose where to ride'),(2,'Take the road uphill or down'),(3,'Villagers wave you off')) for x in({},{'form_factor':'wide'})]
 json.dump({'id':'./','name':'Mountains & Motors','short_name':'Mountains & Motors','description':t,'lang':'en','dir':'ltr','start_url':'./','scope':'./','display':'fullscreen','display_override':['fullscreen','standalone'],'orientation':'landscape','background_color':'#6fbdf0','theme_color':'#2f9be8','categories':['games','entertainment'],'icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':'icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':'icon-mask-192.png','sizes':'192x192','type':'image/png','purpose':'maskable'},{'src':'icon-mask-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}],'screenshots':shots},open(f'{P}/manifest.webmanifest','w'),indent=1)
 if ROOMS:open(f'{P}/_headers','w').write('/sw.js\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/manifest.webmanifest\n  Content-Type: application/manifest+json\n')
 if not ROOMS:open(f'{P}/.nojekyll','w').close()

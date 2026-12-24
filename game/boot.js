@@ -1,6 +1,6 @@
 /* BOOT: builds one state at a time into its own group, in short slices, and clears the old one away */
 {
-const drop=o=>{o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.isInstancedMesh)m.dispose();const t=m.material&&m.material.map;if(t&&t.isCanvasTexture&&!t.userData.keep){t.dispose();m.material.dispose()}})};
+const drop=o=>{for(const l of G.land||[])for(const g of l.g||[])g.dispose();o.traverse(m=>{if(m.geometry)m.geometry.dispose();for(const g of m.userData.lod||[])if(g&&g.dispose)g.dispose();if(m.isInstancedMesh)m.dispose();for(const w of Array.isArray(m.material)?m.material:[m.material]){const t=w&&w.map;if(t&&t.isCanvasTexture&&!t.userData.keep){t.dispose();w.dispose()}}})};
 G.loadRegion=async(id,{scene,cam,R,bikeOf,tier,tick=()=>{}})=>{const T0=performance.now(),log=[],mark=n=>log.push(n+' '+Math.round(performance.now()-T0));
  if(G.W){scene.remove(G.W);drop(G.W);G.W=null;G._t=null;if(R)R.renderLists.dispose()}
  G.rootScene=scene;const W=G.W=new THREE.Group();G.lite=tier===0;G.hiQ=tier===2;G.colliders=[];G.near=[];G.props=[];G.segs=[];G.land=[];G.gates=[];G.figs=(G.figs||[]).filter(f=>f.userData.keep);await G.breathe();
