@@ -1,0 +1,16 @@
+@font-face{font-family:'Baloo 2';font-weight:500;font-display:swap;src:url(baloo-2-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:600;font-display:swap;src:url(baloo-2-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(baloo-2-latin-800-normal.woff2) format('woff2')}
+/* notches and home bars. The stage may be turned by 90 degrees, so its own left can be the top of the phone */
+#app{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+#app.rot{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+#hud{left:var(--sl)!important;right:var(--sr)!important;top:var(--st)!important;bottom:var(--sb)!important}#hud>*{--st:0px;--sb:0px}#bub{margin:calc(-1*var(--st)) 0 0 calc(-1*var(--sl))}
+#logo{margin:var(--st) 0 0 var(--sl);height:calc(var(--h)*.43 - var(--sl)*.42)!important}.short #states span{left:8px;right:1px;font-size:12px}#mTop{margin:var(--st) var(--sr) 0 0}#mMid{margin:0 var(--sr) var(--sb) var(--sl)}#states{margin:0 var(--sr) 0 var(--sl)!important}
+#introX{right:calc(20px + var(--sr))!important;top:calc(18px + var(--st))!important}#fText{padding-left:calc(28px + var(--sl))!important;padding-bottom:calc(24px + var(--sb))!important}#fSkip{right:calc(28px + var(--sr))!important;bottom:calc(24px + var(--sb))!important}
+.mid{padding-left:max(20px,var(--sl))!important;padding-right:max(20px,var(--sr))!important}
+/* install */
+#inst{position:absolute;right:calc(16px + var(--sr));top:calc(66px + var(--st));display:flex;align-items:center;gap:7px;min-height:44px;padding:7px 15px;font-size:15px;font-weight:800;border-radius:14px;color:#2f2a4a;background:#ffd23e;box-shadow:inset 0 -4px 0 #2f2a4a26,inset 0 2px 0 #fff8,0 3px 0 #2f2a4a55;pointer-events:auto}.short #inst{top:calc(60px + var(--st))}.in #inst{animation:fromUp .6s .75s cubic-bezier(.2,1.3,.4,1) both}.drop #inst{animation:fall .8s .05s cubic-bezier(.45,0,.9,.55) both!important}
+#off{position:absolute;right:calc(16px + var(--sr));top:calc(66px + var(--st));color:#fff;font-weight:800;font-size:16px;-webkit-text-stroke:5px #2f2a4a;paint-order:stroke fill;transition:opacity .6s;pointer-events:none}.drop #off{opacity:0}
+#how{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#2f2a4a88;padding:16px}#how[hidden]{display:none}#how .card{max-width:520px;padding:16px 20px;max-height:calc(var(--h) - 20px);overflow:auto}#how h2{margin:0 0 8px;font-size:27px;line-height:1.05;font-weight:800;text-align:left}#how ol{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:9px;text-align:left}#how li{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;line-height:1.2}#how li i{flex:none;width:40px;height:40px;border-radius:12px;background:#2b8fe8;color:#fff;display:grid;place-items:center;font:800 20px/1 'Baloo 2',system-ui}#how .go{min-height:50px;font-size:19px}
+@media(prefers-reduced-motion:reduce){.in #inst{animation:none!important}}
+/* this address has no room server */#mates{display:none!important}

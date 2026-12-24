@@ -1,0 +1,89 @@
+{
+ "id": "./",
+ "name": "Mountains & Motors",
+ "short_name": "Mountains & Motors",
+ "description": "Ride calm, dreamy mountain roads through Uttarakhand, Kashmir, Sikkim, Arunachal and Meghalaya, alone or with up to nine friends. Turn into any road, stop for chai and photos, and travel on from the bonfire at each camp.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "landscape",
+ "background_color": "#6fbdf0",
+ "theme_color": "#2f9be8",
+ "categories": [
+  "games",
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-mask-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-mask-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "shot-1.jpg",
+   "sizes": "1280x592",
+   "type": "image/jpeg",
+   "label": "Choose where to ride"
+  },
+  {
+   "src": "shot-1.jpg",
+   "sizes": "1280x592",
+   "type": "image/jpeg",
+   "label": "Choose where to ride",
+   "form_factor": "wide"
+  },
+  {
+   "src": "shot-2.jpg",
+   "sizes": "1280x592",
+   "type": "image/jpeg",
+   "label": "Ride through five mountain states"
+  },
+  {
+   "src": "shot-2.jpg",
+   "sizes": "1280x592",
+   "type": "image/jpeg",
+   "label": "Ride through five mountain states",
+   "form_factor": "wide"
+  },
+  {
+   "src": "shot-3.jpg",
+   "sizes": "1280x592",
+   "type": "image/jpeg",
+   "label": "Villagers wave you off"
+  },
+  {
+   "src": "shot-3.jpg",
+   "sizes": "1280x592",
+   "type": "image/jpeg",
+   "label": "Villagers wave you off",
+   "form_factor": "wide"
+  }
+ ]
+}
