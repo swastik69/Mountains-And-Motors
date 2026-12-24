@@ -1,10 +1,12 @@
 # Riding with friends
 
-A small Cloudflare server that keeps the ride rooms. Up to ten riders share a room by typing its five-number code. It passes positions, waves and horns between them and saves nothing.
+A small Cloudflare server that keeps the ride rooms. Up to ten riders share a room by typing its five-number code. It introduces the phones to each other and passes on waves, horns and messages. It saves nothing.
+
+After the introduction, riding positions and voices travel straight between the phones, and the server goes to sleep. Only when two phones cannot reach each other do their positions come through here. Voices never do.
 
 The game on GitHub Pages already uses the one at `mountains-and-motors-rooms.swastik69.workers.dev`. It only answers the addresses listed under `ORIGINS` in [`wrangler.jsonc`](wrangler.jsonc).
 
-**What the free plan allows:** Cloudflare's free limits work out to roughly 28 hours of open riding rooms a day, counted across all rooms together. After that, rooms stop working until midnight UTC (5:30 in the morning in India). Riding alone is never affected.
+**What the free plan allows:** a room where all phones reach each other directly uses almost nothing. Rooms that need the server for positions can run for roughly 28 hours a day, all of them together. If the limit is ever reached, rooms stop working until midnight UTC (5:30 in the morning in India). Riding alone is never affected.
 
 ## Run your own
 
