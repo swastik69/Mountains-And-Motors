@@ -1,0 +1,7 @@
+node_modules
+.wrangler
+__pycache__
+*.wav
+/site
+/rooms/public
+.DS_Store

@@ -1,7 +1,152 @@
-# Mountains & Motors
+<p align="center"><img src="docs/images/logo.png" width="440" alt="Mountains &amp; Motors"></p>
 
-A calm motorcycle game through five Indian mountain states.
+<h3 align="center">For everyone who has sat at a desk and dreamed of a mountain road.</h3>
 
-Play: https://swastik69.github.io/Mountains-And-Motors/
+<p align="center">
+<a href="https://swastik69.github.io/Mountains-And-Motors/"><b>▶ Play now</b></a> &nbsp;·&nbsp;
+<a href="#why-this-game-exists">The story</a> &nbsp;·&nbsp;
+<a href="#five-states-one-long-road">The places</a> &nbsp;·&nbsp;
+<a href="CHANGELOG.md">All versions</a>
+</p>
 
-The game itself is on the `gh-pages` branch.
+<p align="center"><img src="docs/images/story.gif" width="640" alt="A tired man at an office desk daydreams about the mountains, then rides through a village where everyone waves at him"></p>
+
+## Why this game exists
+
+The screen says **URGENT**. 155 new messages. The pile of files is taller than he is.
+
+But on his desk, next to the ringing phone, stands a small toy motorcycle. Behind it, a photo of a road going up into the snow. He looks at it for a second too long, and the office disappears.
+
+That is how this game begins, because most of us know that desk.
+
+We know the other part too. The trip that has its own group chat. The dates that suited everyone, until they didn't. The leave you never applied for. The bike under its cover, still waiting. *"Next year, pakka."*
+
+**Mountains & Motors is for all the days before that trip.**
+
+So nothing here hurries you. There is no timer, no score to beat and nobody to overtake. You ride. Villagers wave, and they wave back when you do. Someone hands you a glass of chai. The rain comes, and then a rainbow. When you are tired, there is a fire, and people already sitting around it.
+
+It is a small, bright toy world, and it won't replace the real road. It is here to remind you that the road is still there.
+
+And if one day you stop playing because your bag is packed and the engine is running, then the game has done its job.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/story-1-desk.jpg" alt="The office"><br><sub><b>The day you had.</b></sub></td>
+<td width="50%"><img src="docs/images/story-2-dream.jpg" alt="The daydream"><br><sub><b>The place in your head.</b></sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/story-3-village.jpg" alt="Villagers waving"><br><sub><b>People who are happy to see you.</b></sub></td>
+<td><img src="docs/images/story-4-road.jpg" alt="The open road"><br><sub><b>Nowhere to be by six o'clock.</b></sub></td>
+</tr>
+</table>
+
+## Five states, one long road
+
+Each state has 10 to 12 km of connected roads. Turn into any of them just by riding there. At every camp, four arches lead to the other four states.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/view-uttarakhand.jpg" alt="Uttarakhand"></td>
+<td><b>Uttarakhand</b><br>Where two rivers meet and become the Ganga. A hanging bridge inspired by Lakshman Jhula, temple steps, and gorges cut deep by the water.</td>
+</tr>
+<tr>
+<td><img src="docs/images/view-kashmir.jpg" alt="Kashmir"></td>
+<td><b>Kashmir</b><br>Poplars in a straight line, saffron on both sides, shikaras on Dal lake, and the hard climb to Zoji La.</td>
+</tr>
+<tr>
+<td><img src="docs/images/view-sikkim.jpg" alt="Sikkim"></td>
+<td><b>Sikkim</b><br>The bends of Zuluk, one above the other. Prayer flags, Tsomgo lake, and snow peaks that never seem to get closer.</td>
+</tr>
+<tr>
+<td><img src="docs/images/view-arunachal.jpg" alt="Arunachal"></td>
+<td><b>Arunachal</b><br>Over Sela Pass, through the snow, and down to a white monastery with golden roofs at Tawang.</td>
+</tr>
+<tr>
+<td><img src="docs/images/view-meghalaya.jpg" alt="Meghalaya"></td>
+<td><b>Meghalaya</b><br>The clear river at Dawki, tall waterfalls, thick green forest, and a bridge made of living roots.</td>
+</tr>
+</table>
+
+These are toy versions of real places, drawn from their feeling. They are not maps to travel by.
+
+## Small things worth stopping for
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/chai.jpg" alt="A glass of chai by the road"><br><b>Chai.</b> 20 stalls. Pull over, take a sip, look at your bike.</td>
+<td width="50%"><img src="docs/images/postcard.jpg" alt="Taking a photo at Sela Pass"><br><b>Postcards.</b> 25 viewpoints, and an album to keep them in.</td>
+</tr>
+<tr>
+<td><img src="docs/images/campfire.jpg" alt="A campfire at night"><br><b>The fire.</b> There is a camp in every state. Sit down for a while.</td>
+<td><img src="docs/images/mood-night.jpg" alt="Riding at night"><br><b>The hour you like.</b> Morning, golden hour, night, mist or rain.</td>
+</tr>
+</table>
+
+There are yaks, goats that take their time crossing, monkeys on the walls, and one red panda hiding on every ride. A whistled tune plays in the films and the menu, then goes soft when you start riding.
+
+## The view from the seat
+
+| | |
+|---|---|
+| ![The menu](docs/images/menu.jpg) | ![Uttarakhand](docs/images/ride-uttarakhand.jpg) |
+| ![Kashmir](docs/images/ride-kashmir.jpg) | ![Kashmir at golden hour](docs/images/mood-golden.jpg) |
+| ![Sikkim](docs/images/ride-sikkim.jpg) | ![Arunachal](docs/images/ride-arunachal.jpg) |
+
+## How to ride
+
+| | On a phone | On a keyboard |
+|---|---|---|
+| Accelerate, brake | Pedals on the left | Up, Down |
+| Steer | Dial on the right | Left, Right |
+| Turn back | Tap the middle of the dial | U |
+| Wave | Hand button | F |
+| Horn | Horn button | H |
+| Map | Tap the small map | M |
+| Look around | Drag the view | Drag the view |
+
+**Play:** open [the game](https://swastik69.github.io/Mountains-And-Motors/). No account, no sign-in.
+
+**Install:** tap **Install app** in the menu. On an iPhone, open the link in Safari and use Share, then Add to Home Screen. Open it once with internet on and wait for "Ready to play offline". After that it works without a signal, like the best roads do.
+
+## How it grew
+
+It started as a flat drawing of a road. These are the same few kilometres of dream, version by version.
+
+| [0.2](../../tree/v0.2.0) First 3D road | [0.3](../../tree/v0.3.0) A toy world |
+|---|---|
+| ![0.2](docs/images/v0.2.jpg) | ![0.3](docs/images/v0.3.jpg) |
+| **[0.4](../../tree/v0.4.0) You are the rider** | **[0.8](../../tree/v0.8.0) Flags, animals, night** |
+| ![0.4](docs/images/v0.4.jpg) | ![0.8](docs/images/v0.8.jpg) |
+| **[0.13](../../tree/v0.13.0) Friends and bonfires** | **[0.14](../../tree/v0.14.0) Five states** |
+| ![0.13](docs/images/v0.13.jpg) | ![0.14](docs/images/v0.14.jpg) |
+
+Until 1.0 the game was called *Ghat Rider*. The full list is in the [changelog](CHANGELOG.md), and the files of every version from 0.2 on are kept under [tags](../../tags).
+
+## For people who like to look inside
+
+The whole world is made by code: mountains, bike, rider, villages and music. No photos are used. It is plain JavaScript with [Three.js](https://threejs.org), and it runs without a build step.
+
+```sh
+git clone https://github.com/swastik69/Mountains-And-Motors.git
+cd Mountains-And-Motors/game
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+| Folder | What is in it |
+|---|---|
+| [`game/`](game) | The game |
+| [`web/`](web) | What makes it installable and playable offline, and `build.py`, which puts it all together |
+| [`rooms/`](rooms) | A small Cloudflare server for riding with up to nine friends |
+| [`studio/`](studio) | The logo drawings and the code that plays the theme |
+| [`docs/images/`](docs/images) | The pictures on this page |
+
+The live site is on the [`gh-pages`](../../tree/gh-pages) branch.
+
+## Good to know
+
+- Tested in desktop Chrome at phone sizes. This version has not been checked on real phones yet. If it stumbles on yours, please [open an issue](../../issues) with the phone's name.
+- The public link is for riding alone. Riding with friends needs the [room server](rooms).
+- Libraries and fonts used here keep their own licences, listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt). No open licence has been chosen for the game itself, so please ask before reusing it.
+
+<p align="center"><br><i>Imagined and directed by <a href="https://github.com/swastik69">Swastik</a>, built together with Claude.</i><br><br><b>Ride safe. Stop for chai.</b></p>

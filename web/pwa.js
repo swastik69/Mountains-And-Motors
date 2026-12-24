@@ -1,0 +1,25 @@
+/* PHONE APP: install button, offline play, screen edges, and a screen that stays awake on the road */
+(()=>{const $=q=>document.querySelector(q),B=document.body,app=$('#app'),ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,android=/Android/.test(ua),
+ home=()=>matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let started=false,ask=null;const inApp=home();
+/* which way the stage is turned */
+const turn=()=>app.classList.toggle('rot',/rotate\(90/.test(app.style.transform));new MutationObserver(turn).observe(app,{attributes:true,attributeFilter:['style']});turn();
+$('#load').addEventListener('click',()=>{started=true});addEventListener('keydown',()=>{started=true},{once:true});
+/* ---------- install ---------- */
+const btn=document.createElement('button');btn.id='inst';btn.hidden=true;btn.innerHTML='<svg width="17" height="19" viewBox="0 0 17 19" fill="none" stroke="#2f2a4a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.500 2v9M4.500 7.500l4 4 4-4M2 17h13"/></svg>Install app';$('#menu').append(btn);
+const how=document.createElement('div');how.id='how';how.hidden=true;how.setAttribute('role','dialog');how.setAttribute('aria-label','Install the game');app.append(how);
+const share='<svg width="22" height="24" viewBox="0 0 22 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M11 15V2M7 5.500 11 2l4 3.500M6 9H3v13h16V9h-3"/></svg>',dots='<svg width="6" height="24" viewBox="0 0 6 24" fill="#fff"><circle cx="3" cy="4" r="2.800"/><circle cx="3" cy="12" r="2.800"/><circle cx="3" cy="20" r="2.800"/></svg>';
+const guide=()=>{const s=ios?[[share,'Tap Share. It may be inside the ••• menu'],['+','Choose Add to Home Screen'],[' ✓'.trim(),'Tap Add, then start the game from its new icon']]:[[dots,'Open the menu of your browser'],['+','Choose Install app or Add to Home screen'],['✓','Start the game from its new icon']];how.innerHTML=`<div class="card"><h2>Put the game on your home screen</h2><ol>${s.map(([i,t])=>`<li><i>${i}</i><span>${t}</span></li>`).join('')}</ol><button class="go">Got it</button></div>`;how.hidden=false;how.querySelector('.go').onclick=()=>{how.hidden=true}};how.addEventListener('click',e=>{if(e.target===how)how.hidden=true});
+const offer=()=>{if(!home())btn.hidden=false};addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;offer()});if(!inApp){if(ios)offer();else if(android)setTimeout(offer,5000)}
+btn.onclick=async()=>{if(!ask){guide();return}const e=ask;ask=null;e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==='accepted')btn.hidden=true};
+addEventListener('appinstalled',()=>{btn.hidden=true;how.hidden=true;keep()});
+/* ---------- offline: the game is stored at once, the films once it lives on the home screen ---------- */
+const pill=document.createElement('span');pill.id='off';pill.hidden=true;pill.setAttribute('role','status');$('#menu').append(pill);const tell=(t,ms)=>{pill.textContent=t;pill.hidden=false;pill.style.opacity=1;clearTimeout(tell.t);if(ms)tell.t=setTimeout(()=>{pill.style.opacity=0},ms)};
+let asked=false;const keep=()=>{if(asked||!('serviceWorker'in navigator))return;asked=true;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('films'))};
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,had=!!sw.controller;let again=false;
+ /* a new version waits until the next start, and never interrupts a ride */
+ sw.addEventListener('controllerchange',()=>{if(had&&!started&&!again){again=true;location.reload()}});
+ sw.addEventListener('message',e=>{const d=e.data||{};if(d.t==='films'&&home()){if(d.n<d.of)tell(`Saving for offline play ${Math.round(d.n/d.of*100)}%`);else if(d.fresh)tell('Ready to play offline',5000);else if(d.bad)pill.hidden=true}});
+ addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{const swap=()=>{if(r.waiting&&sw.controller&&!started)r.waiting.postMessage('skip')};swap();r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')setTimeout(swap,60)})})}).catch(()=>{}))}
+if(inApp){const t=setInterval(()=>{if(B.classList.contains('open')){clearInterval(t);setTimeout(keep,2500)}},700)}
+/* ---------- the screen stays on while riding or watching a film ---------- */
+let lock=null,want=false;const wake=async()=>{const on=started&&!document.hidden&&(B.dataset.s==='ride'||B.dataset.s==='end'||!B.classList.contains('open')||B.classList.contains('film'));if(on===want)return;want=on;try{if(on&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;want=false})}else if(lock){lock.release();lock=null}}catch(e){lock=null}};setInterval(wake,1500);document.addEventListener('visibilitychange',()=>{want=false;wake()})})();
