@@ -38,4 +38,13 @@ G.buildMusic=(A,out)=>{
 G.buildHorn=(A,out)=>{const dry=A.createGain();dry.gain.value=1;dry.connect(out);const taps=[[.42,.40,1500,-.75],[.93,.25,1050,.8],[1.62,.15,720,-.3],[2.5,.07,520,.4]].map(([t,g,f,p])=>{const d=A.createDelay(4),v=A.createGain(),l=A.createBiquadFilter();d.delayTime.value=t;v.gain.value=g;l.type='lowpass';l.frequency.value=f;dry.connect(d);let z=d.connect(l).connect(v);if(A.createStereoPanner){const s=A.createStereoPanner();s.pan.value=p;z=z.connect(s)}z.connect(out);return{d,v,t,g}});
  return{input:dry,room(k){for(const q of taps){q.d.delayTime.value=q.t*k;q.v.gain.value=q.g*(k<.7?.55:1)}},
   beep(T,l=.2,p=1,q=1){for(const[f,g0]of[[466,.085],[587,.07]]){const g=g0*q;const o=A.createOscillator(),o2=A.createOscillator(),v=A.createGain(),l2=A.createBiquadFilter();o.type='square';o2.type='triangle';o.frequency.value=f*p;o2.frequency.value=f*p*1.004;l2.type='lowpass';l2.frequency.value=2300;v.gain.setValueAtTime(0,T);v.gain.linearRampToValueAtTime(g,T+.014);v.gain.setValueAtTime(g,T+l-.03);v.gain.linearRampToValueAtTime(0,T+l+.03);o.connect(l2);o2.connect(l2);l2.connect(v).connect(dry);for(const q of[o,o2]){q.start(T);q.stop(T+l+.05)}}}}};
+
+/* THE THEME: a whistled tune that plays in the films and on the first screen, and steps back when the rider takes over */
+G.buildTheme=(A,out)=>{let buf=null,src=null,lv=0,asked=false;const g=A.createGain();g.gain.value=0;g.connect(out);
+ const load=()=>{if(asked||!window.THEME)return;asked=true;const u=Uint8Array.from(atob(window.THEME),c=>c.charCodeAt(0));window.THEME=null;const ok=b=>{buf=b;if(lv>0)play()};try{const p=A.decodeAudioData(u.buffer,ok,()=>{});p&&p.catch&&p.catch(()=>{})}catch(e){}};
+ const play=()=>{if(src||!buf)return;src=A.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=.43;src.loopEnd=40.43;src.connect(g);src.start(0,.43)};
+ return{get level(){return lv},get on(){return!!src},
+  /* v: how loud, tau: how gently. At silence the tune stops, and starts from its first bar the next time */
+  level_(v,tau=.9){load();if(Math.abs(v-lv)<.003)return;lv=v;const T=A.currentTime;g.gain.cancelScheduledValues(T);g.gain.setTargetAtTime(v,T,tau);if(v>0)play();else if(src){const q=src;src=null;q.stop(T+tau*5)}},
+  poke(){load();if(lv>0)play()}}};
 }
