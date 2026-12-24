@@ -4,6 +4,17 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.10.0 · 25 December 2026 · The game remembers for you
+@LINK@
+- Moments: at a sunrise, a sunset, a hug, the first snow or an arrival, the game quietly takes a picture of you from outside. By the campfire, the pictures of the day hang above you. They are kept in the travel diary
+- Trucks, cars and bikes that come the other way have lights at night
+- In the outside view the camera begins to wander slowly around you when you sit behind a friend or stand still
+- Fixed: group pictures could start by themselves, or not start on a friend's phone
+- Fixed: when the rider left the campfire, the pillion stayed behind
+- Changing to the outside view for the first time no longer makes a short stop
+
+![Moments the game kept](docs/images/moments.jpg)
+
 ## 1.9.0 · 25 December 2026 · Snow on the passes
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/51153b1e484de536bab201408055754275fc3c6b) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/51153b1e484de536bab201408055754275fc3c6b.zip)
 

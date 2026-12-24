@@ -125,10 +125,14 @@ If a call comes in or the signal goes, your seat is kept. Come back, and you are
 <td width="50%"><img src="docs/images/postcard.jpg" alt="Taking a photo at Sela Pass"><br><b>Pictures.</b> 35 viewpoints for postcards, and a camera button for everything in between.</td>
 </tr>
 <tr>
-<td><img src="docs/images/campfire.jpg" alt="A campfire at night"><br><b>The fire.</b> There is a camp in every place. Sit down for a while.</td>
+<td><img src="docs/images/fireprints.jpg" alt="Two friends by a campfire, with three prints of their day above them"><br><b>The fire.</b> There is a camp in every place. Sit down for a while, and look at your day.</td>
 <td><img src="docs/images/diary.jpg" alt="A travel diary with rubber stamps"><br><b>The diary.</b> A stamp for every state, and your kilometres, chais, sunrises and hugs. Not a score. Just so you remember.</td>
 </tr>
 </table>
+
+<img src="docs/images/moments.jpg" alt="Three pictures of two friends on a bike: a sunset on a bridge, rain at sunrise, a village">
+
+You don't have to think of taking these. When the sun rises, when somebody holds on tight, when the first snow falls, the game takes a picture of you both and keeps it for the evening.
 
 There are yaks, goats that take their time crossing, monkeys on the walls, and one red panda hiding on every ride. A whistled tune plays in the films and the menu, then goes soft when you start riding.
 
