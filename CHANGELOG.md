@@ -5,6 +5,8 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 Up to 0.14 the game was called *Ghat Rider*.
 
 ## 1.5.0 · 24 December 2026 · Two on a bike
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/e6e35ab480acf42ba3188f5b814958918bbf7497) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/e6e35ab480acf42ba3188f5b814958918bbf7497.zip)
+
 - Choose your rider, a man or a woman, and your name on the first visit. Both are remembered on the phone
 - Sit behind a friend as a pillion: join that way, or take the seat during the ride
 - Riding into a truck, car, jeep or bike that comes the other way makes everyone fall over, pillion and other biker included, and somebody always has something to say about your driving
