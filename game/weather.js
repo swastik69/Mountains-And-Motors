@@ -7,7 +7,7 @@ G.MOODS.rain=Object.assign({},G.MOODS.morning,{name:'Rain'});
 G.WX={r:0,wet:0,bow:0,az:0};
 G.haze.wetK={value:0};
 /* the light of the moment: the chosen time of day, greyed by however hard it rains */
-G.skyPal=()=>{const a=G.moodPal(G.mood),r=G.WX.r;if(r<=0)return a;const n=a.nt>.5;return G.blendPal(a,n?WETN:RAIN,r*(n?1:G.mood==='golden'?.72:G.mood==='mist'?.5:.9),a)};
+G.skyPal=()=>{const a=G.day.pal(),r=G.WX.r;if(r<=0)return a;const n=a.nt,w=n<=0?RAIN:n>=1?WETN:G.blendPal(RAIN,WETN,n,a);return G.blendPal(a,w,r*mix(G.day.mist>.3?.5:/hour|Sun/.test(G.day.name())?.74:.9,1,n),a)};
 G.buildWeather=scene=>{
  const X=G.WX;
  /* drops: short chunky streaks that fall past the rider, moved entirely on the graphics chip */
@@ -24,14 +24,14 @@ G.buildWeather=scene=>{
  const bg=new THREE.RingGeometry(.8,1.4,96,1,0,Math.PI),bu={k:{value:0}},bow=new THREE.Mesh(bg,new THREE.ShaderMaterial({uniforms:bu,transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform float k;varying vec2 p;vec3 sp(float x){vec3 c=mix(vec3(.62,.36,1.),vec3(.25,.55,1.),smoothstep(0.,.22,x));c=mix(c,vec3(.28,.92,.62),smoothstep(.24,.42,x));c=mix(c,vec3(1.,.93,.30),smoothstep(.44,.60,x));c=mix(c,vec3(1.,.58,.20),smoothstep(.62,.76,x));return mix(c,vec3(1.,.27,.30),smoothstep(.78,.94,x));}
  void main(){float r=length(p),x=(r-.86)/.14,y=(1.33-r)/.13;float a=smoothstep(-.12,.12,x)*smoothstep(1.1,.88,x)*.68,b=smoothstep(-.1,.3,y)*smoothstep(1.1,.7,y)*.2;vec3 c=x<1.2?sp(clamp(x,0.,1.)):sp(clamp(y,0.,1.));float f=smoothstep(.02,.5,p.y);gl_FragColor=vec4(c*1.08,(x<1.2?a:b)*f*k);\n#include <colorspace_fragment>\n}`}));bow.frustumCulled=false;bow.visible=false;bow.renderOrder=3;bow.scale.setScalar(800);scene.add(bow);
 
- const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),v=new V3(),s=new V3(),L=new THREE.Matrix4(),pc=new V3(),vel=new V3();let phase='dry',left=26,lastR=0,lastM='',ev=null,evT=0,first=true,was=false,si=0,acc=0,bt=99,T=0;
+ const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),v=new V3(),s=new V3(),L=new THREE.Matrix4(),pc=new V3(),vel=new V3();let phase='dry',left=26,lastR=0,skyT=0,lastM='',ev=null,evT=0,first=true,was=false,si=0,acc=0,bt=99,T=0;
  const span=(a,b)=>a+R()*(b-a);
  Object.assign(X,{reset(){phase=G.mood==='rain'?'rain':'dry';left=G.mood==='rain'?span(60,75):span(22,30);first=true;ev=null;X.r=X.wet=phase==='rain'?1:0;X.bow=0;bt=99;lastR=2},
   start(){phase='rain';left=span(38,48);ev='rain'},stop(){if(phase==='rain')left=0},
   event(){evT=0;const e=ev;ev=null;return e},peek:()=>ev,
   name:()=>X.bow>.4?'Rainbow':X.r>.4&&G.dawn.t<0?'Rain':null});Object.defineProperty(X,'phase',{configurable:true,get:()=>phase});
  /* dt: seconds, st: 'ride' | 'menu' | other, e: how far a chai or photo stop is in */
- X.step=(dt,st,b,cam,tier,e,rend)=>{T+=dt;if(ev){if((evT+=dt)>14){ev=null;evT=0}}else evT=0;const rm=G.mood==='rain',dawn=G.dawn.on;
+ X.step=(dt,st,b,cam,tier,e,rend)=>{T+=dt;if(st==='ride')G.day.step(dt);if(ev){if((evT+=dt)>14){ev=null;evT=0}}else evT=0;const rm=G.mood==='rain',dawn=G.dawn.on;
   if(st==='ride'){if(X.lead!==undefined){/* riding with friends: the first rider in the room has the weather */if(X.lead&&phase!=='rain'&&!dawn){X.start();left=1e9}else if(!X.lead&&phase==='rain')left=0;else left=1e9}left-=dt;const near=b.road.exit;
    if(phase==='rain'&&(left<=0||dawn)){phase='dry';left=rm?span(48,56):span(130,190);first=false;if(!dawn&&G.haze.nt.value<.5){const h=G.ahead(b.road,b.s,150,b.dir);let a=Math.atan2(h.x-b.p.x,-(h.z-b.p.z));const su=Math.atan2(G.haze.sunDir.value.x,-G.haze.sunDir.value.z),d=wrap(a-su);if(Math.abs(d)<1.05)a=su+(d<0?-1.05:1.05);X.az=a;bt=0;ev='bow'}}
    else if(phase==='dry'&&left<=0&&!b.done){if(dawn||near)left=8;else X.start()}}
@@ -40,7 +40,7 @@ G.buildWeather=scene=>{
   bt+=dt;X.bow=st==='menu'||dawn?Math.max(0,X.bow-dt*2):sst(1.5,8,bt)*sst(58,48,bt)*(1-G.haze.nt.value)*(G.mood==='mist'?.7:1);if(X.r>.98)X.bow=0;
   G.skyU.cv.value=X.r;
   /* light: only touched while it is changing. The sunrise reads G.skyPal itself */
-  if(dawn)lastR=-1;else if(lastM!==G.mood||Math.abs(X.r-lastR)>.006||(X.r!==lastR&&(X.r===0||X.r===1))){if(!(X.r===0&&lastR<=0&&lastM===G.mood))G.applyPal(G.skyPal(),rend);lastR=X.r;lastM=G.mood}
+  if(dawn)lastR=-1;else if(G.day.dirty&&(skyT+=dt)>.12||lastM!==G.mood||Math.abs(X.r-lastR)>.006||(X.r!==lastR&&(X.r===0||X.r===1))){G.applyPal(G.skyPal(),rend);G.day.dirty=skyT=0;lastR=X.r;lastM=G.mood}
   /* drops */
   rain.visible=X.r>.02;if(rain.visible){g.instanceCount=Math.ceil(N[tier]*(.25+.75*X.r));U.uT.value=T;const cp=cam.position;if(was&&dt>0){vel.copy(cp).sub(pc).divideScalar(dt);if(vel.length()>30)vel.set(0,0,0);U.uV.value.lerp(vel,.2)}pc.copy(cp);cam.getWorldDirection(v);U.uC.value.set(cp.x+v.x*5,cp.y+1.5,cp.z+v.z*5);U.am.value=X.r*mix(.8,.62,G.haze.nt.value);U.nr.value=mix(1.2,4.6,e)}was=rain.visible;
   sm.visible=X.r>.1&&st!=='menu';if(sm.visible){acc+=dt*X.r*(tier?95:55);while(acc>1){acc--;const q=sp[si++%SN],a=G.ahead(b.road,b.s,1.5+R()*R()*17,b.dir),u=(R()-.5)*6.4;q.t=0;q.x=a.x+Math.cos(a.h)*u;q.y=a.y+.035;q.z=a.z+Math.sin(a.h)*u;q.k=.7+R()*.7}Q.identity();for(let i=0;i<SN;i++){const q=sp[i];q.t+=dt;const l=q.t/.36,z=l<1?(.03+l*.14)*q.k:0;M.compose(v.set(q.x,q.y,q.z),Q,s.set(z,1,z));sm.setMatrixAt(i,M)}sm.instanceMatrix.needsUpdate=true}

@@ -247,5 +247,5 @@ G.moodPal=k=>Object.assign({hm:k==='mist'?.97:.74,pk:[1,1,1],nt:0},G.MOODS[k]);
 G.applyPal=(m,renderer)=>{const e=m.el*Math.PI/180,a=m.az*Math.PI/180;G.haze.sunDir.value.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
  G.sun.color.set(m.sun);G.sun.intensity=m.si;G.hemi.color.set(m.sky);G.hemi.groundColor.set(m.gnd);G.hemi.intensity=m.hi;
  const u=G.skyU;u.top.value.set(m.top);u.mid.value.set(m.mid);u.hor.value.set(m.hor);u.glow.value.set(m.glow);G.haze.hazeCol.value.set(m.haze);G.haze.hazeSun.value.set(m.hs);G.haze.hazeLow.value.set(m.low);G.haze.hazeK.value=m.k*(G.region.haze||1);G.haze.lowY.value=G.minY-60;G.cloudMat.color.set(m.cloud);renderer.toneMappingExposure=m.ex;G.haze.hazeMax.value=m.hm;G.peakGlow.value.set(...m.pk);const nt=m.nt||0;G.haze.nt.value=nt;G.haze.rimK.value=mix(.32,.2,nt);if(m.md){const b=m.md[0]*Math.PI/180,q=m.md[1]*Math.PI/180;G.skyU.sd.value.set(Math.sin(b)*Math.cos(q),Math.sin(q),-Math.cos(b)*Math.cos(q))}else G.skyU.sd.value.copy(G.haze.sunDir.value);G.scene.environmentIntensity=mix(.55,.2,nt);if(G.rayU){G.rayU.k.value=(m.ray??.2)*(m.nt?.45:1);G.rayU.col.value.set(m.glow)}for(const[q,v]of G.emis)q.emissiveIntensity=v*mix(1,.3,nt)};
-G.setMood=(k,renderer)=>{G.mood=k;G.applyPal(G.moodPal(k),renderer)};
+G.setMood=(k,renderer)=>{G.mood=k;G.day.from(k);G.applyPal(G.skyPal?G.skyPal():G.day.pal(),renderer)};
 }

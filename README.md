@@ -118,6 +118,7 @@ There are yaks, goats that take their time crossing, monkeys on the walls, and o
 |---|---|---|
 | Accelerate, brake | Green and red pedal on the left | Up, Down |
 | Take a photo | Yellow camera button | C |
+| See the bike from outside | Eye button, then drag to turn the camera | V |
 | Steer | Dial on the right | Left, Right |
 | Turn back | Tap the middle of the dial | U |
 | Back to the menu | House button | Esc, then Main menu |
@@ -132,7 +133,7 @@ There are yaks, goats that take their time crossing, monkeys on the walls, and o
 
 **Ride with friends:** tap **Friends** in the menu, type your name and tap **Make a room**. Send the five-number code to your friends. They open the same link, tap **Friends** and type it in. Up to ten can ride together.
 
-**Sit behind a friend:** tick **Sit behind a friend (pillion)** before you join, or tap **Sit behind** next to a name in the friends list. You see the ride over their shoulder, stop where they stop, and travel along to other places. One friend fits behind each rider.
+**Sit behind a friend:** tick **Sit behind a friend (pillion)** before you join, or tap **Sit behind** next to a name in the friends list. You see the ride over their shoulder, stop where they stop, and travel along to other places. One friend fits behind each rider. The heart button holds on tight. The two arrows ask to swap seats: when your friend says yes, the bike stops and you change places.
 
 **When a call comes in, or the signal is gone:** your place in the room is kept. Open the game again and you are back on the same road, behind the same friend.
 

@@ -4,6 +4,17 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.7.0 · 25 December 2026 · From night to dawn
+@LINK@
+- Time moves now. Night turns into first light, a pink sunrise, morning, midday, golden hour, a red sunset, the blue hour, and night again, in about eleven minutes of riding. The sun and the moon cross the sky, shadows turn, stars fade in, lamps and the headlight come on. The buttons in the menu choose the hour you start in, and everyone in a room shares the same sky. After a night by the campfire you wake up at first light
+- See your ride from outside: the eye button changes between the rider's eyes and a camera behind the bike. Drag to turn it all the way round
+- Swap seats: rider or pillion asks, the other says yes or not now, the bike rolls to a stop and you change places
+- The pillion can hold on tight. Both of you see it, and hearts float up
+- Everybody in a room wears a jacket colour of their own, also on their own sleeves
+- The film for two is there for Uttarakhand and North Bengal as well
+
+![Holding on at sunrise](docs/images/hug.jpg)
+
 ## 1.6.0 · 25 December 2026 · Nobody left behind
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/aec65a6fb057e2fbb4da236b21c651fbbf133dd8) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/aec65a6fb057e2fbb4da236b21c651fbbf133dd8.zip)
 
