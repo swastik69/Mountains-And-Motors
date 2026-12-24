@@ -4,6 +4,17 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 
 Up to 0.14 the game was called *Ghat Rider*.
 
+## 1.8.0 · 25 December 2026 · The travel diary
+@LINK@
+- A travel diary with a rubber stamp for every state you reach, the kilometres you have ridden, and your chais, sunrises, sunsets, cheers and hugs. Postcards and photos live there too
+- The rider leans into bends, sits back when the bike pulls and forward when it brakes. Dirt roads leave a trail of dust
+- A tail light that brightens under braking and a glowing headlight at night, on friends' bikes too
+- Phones answer with a small vibration on the pedals, bumps, photos and cheers, and with two heartbeats during a hug (Android)
+- Smoother on phones: far trees, far road and the rider are drawn in far fewer pieces. The heaviest view in Sikkim costs 60% less than before, and busy views in the other states about a third less
+- The film for two is there for Himachal and Arunachal as well
+
+![The travel diary](docs/images/diary.jpg)
+
 ## 1.7.0 · 25 December 2026 · From night to dawn
 [Files](https://github.com/swastik69/Mountains-And-Motors/tree/3d800c9f94981e3d000d191f315422c1c81f9073) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/3d800c9f94981e3d000d191f315422c1c81f9073.zip)
 

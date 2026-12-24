@@ -8,5 +8,5 @@ G.loadRegion=async(id,{scene,cam,R,bikeOf,tier,tick=()=>{}})=>{const T0=performa
  await G.buildTerrain(W,t=>tick(t*.42));mark('land');G.buildSky(W);G.scene=scene;tick(.46);G.findFire();await G.breathe();await G.buildScenery(W,tier===0);mark('scenery');tick(.72);await G.breathe();
  G.buildMoments(W,cam);await G.breathe();G.buildAnimals(W);await G.breathe();G.buildNight(W);const T=G.buildTraffic(W,bikeOf());await G.breathe();G.buildRays(W);G.paintShade();await G.breathe();G.buildWeather(W);G.buildCamp(W);G.buildBlobs(W);tick(.82);mark('things');await G.breathe();
  {const seen=new Set(),l=[];W.traverse(m=>{if(m.isMesh)for(const g of[m.geometry,...(m.userData.lod||[])])if(!seen.has(g)){seen.add(g);l.push(g)}});let i=0;for(const g of l){G.pack(g);if((++i&15)===0){tick(.82+.12*i/l.length);await G.breathe()}}}mark('pack');
- G.freeze();scene.add(W);tick(.95);G.bootLog=log;return T};
+ G.freeze();G.joinRoads(W);scene.add(W);tick(.95);G.bootLog=log;return T};
 }

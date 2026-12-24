@@ -206,6 +206,6 @@ G.buildBike=(scene)=>{
  B.livery('snow');B.body.add(B.fork,B.rider);B.lean.add(B.body);B.root.add(B.lean);scene.add(B.root);
  B.setFP=(on,narrow)=>{B.fp=on;B.screen.visible=!on;B.fw.visible=B.rw.visible=!on;B.body.scale.x=on?narrow:1;B.dash.scale.set(on?1.12*Math.min(1.5,.94/narrow):.74,on?1.12:.74,on?1.12:.74);B.dash.position.y=on?.315:.285};B.bags.visible=false;
  /* rolling dust */
- const n=26,d=B.dust=new THREE.InstancedMesh(K.paint(new THREE.IcosahedronGeometry(1,2),'#f7dcb4',0,.1,3),new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.5,depthWrite:false}),n);d.frustumCulled=false;B.dp=Array.from({length:n},()=>({t:9,x:0,y:0,z:0,vx:0,vy:0,vz:0,s:0}));scene.add(d);
+ const n=46,d=B.dust=new THREE.InstancedMesh(K.paint(new THREE.IcosahedronGeometry(1,2),'#fdeacb',0,.1,3),new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.5,depthWrite:false}),n);d.frustumCulled=false;B.dp=Array.from({length:n},()=>({t:9,x:0,y:0,z:0,vx:0,vy:0,vz:0,s:0}));scene.add(d);
  return B};
 }
