@@ -29,11 +29,11 @@ G.buildWeather=scene=>{
  Object.assign(X,{reset(){phase=G.mood==='rain'?'rain':'dry';left=G.mood==='rain'?span(60,75):span(22,30);first=true;ev=null;X.r=X.wet=phase==='rain'?1:0;X.bow=0;bt=99;lastR=2},
   start(){phase='rain';left=span(38,48);ev='rain'},stop(){if(phase==='rain')left=0},
   event(){evT=0;const e=ev;ev=null;return e},peek:()=>ev,
-  name:()=>X.bow>.4?'Rainbow':X.r>.4&&G.dawn.t<0?'Rain':null});Object.defineProperty(X,'phase',{get:()=>phase});
+  name:()=>X.bow>.4?'Rainbow':X.r>.4&&G.dawn.t<0?'Rain':null});Object.defineProperty(X,'phase',{configurable:true,get:()=>phase});
  /* dt: seconds, st: 'ride' | 'menu' | other, e: how far a chai or photo stop is in */
  X.step=(dt,st,b,cam,tier,e,rend)=>{T+=dt;if(ev){if((evT+=dt)>14){ev=null;evT=0}}else evT=0;const rm=G.mood==='rain',dawn=G.dawn.on;
-  if(st==='ride'){if(X.lead!==undefined){/* riding with friends: the first rider in the room has the weather */if(X.lead&&phase!=='rain'&&!dawn){X.start();left=1e9}else if(!X.lead&&phase==='rain')left=0;else left=1e9}left-=dt;const near=b.road.id==='U2'&&b.s<G.sec('Kanchenjunga View').s0+20;
-   if(phase==='rain'&&(left<=0||dawn)){phase='dry';left=rm?span(48,56):span(130,190);first=false;if(!dawn&&G.haze.nt.value<.5){const h=G.ahead(b.road,b.s,150);let a=Math.atan2(h.x-b.p.x,-(h.z-b.p.z));const su=Math.atan2(G.haze.sunDir.value.x,-G.haze.sunDir.value.z),d=wrap(a-su);if(Math.abs(d)<1.05)a=su+(d<0?-1.05:1.05);X.az=a;bt=0;ev='bow'}}
+  if(st==='ride'){if(X.lead!==undefined){/* riding with friends: the first rider in the room has the weather */if(X.lead&&phase!=='rain'&&!dawn){X.start();left=1e9}else if(!X.lead&&phase==='rain')left=0;else left=1e9}left-=dt;const near=b.road.exit;
+   if(phase==='rain'&&(left<=0||dawn)){phase='dry';left=rm?span(48,56):span(130,190);first=false;if(!dawn&&G.haze.nt.value<.5){const h=G.ahead(b.road,b.s,150,b.dir);let a=Math.atan2(h.x-b.p.x,-(h.z-b.p.z));const su=Math.atan2(G.haze.sunDir.value.x,-G.haze.sunDir.value.z),d=wrap(a-su);if(Math.abs(d)<1.05)a=su+(d<0?-1.05:1.05);X.az=a;bt=0;ev='bow'}}
    else if(phase==='dry'&&left<=0&&!b.done){if(dawn||near)left=8;else X.start()}}
   const to=st==='menu'?(rm?1:0):phase==='rain'?1:0,sp1=st==='menu'?1.2:dawn?3:6;X.r=clamp(X.r+Math.sign(to-X.r)*Math.min(Math.abs(to-X.r),dt/sp1),0,1);
   X.wet=st==='menu'?X.r:clamp(X.wet+(X.r>.25?dt/9:-dt/50),0,1);G.haze.wetK.value=X.wet;
@@ -43,7 +43,7 @@ G.buildWeather=scene=>{
   if(dawn)lastR=-1;else if(lastM!==G.mood||Math.abs(X.r-lastR)>.006||(X.r!==lastR&&(X.r===0||X.r===1))){if(!(X.r===0&&lastR<=0&&lastM===G.mood))G.applyPal(G.skyPal(),rend);lastR=X.r;lastM=G.mood}
   /* drops */
   rain.visible=X.r>.02;if(rain.visible){g.instanceCount=Math.ceil(N[tier]*(.25+.75*X.r));U.uT.value=T;const cp=cam.position;if(was&&dt>0){vel.copy(cp).sub(pc).divideScalar(dt);if(vel.length()>30)vel.set(0,0,0);U.uV.value.lerp(vel,.2)}pc.copy(cp);cam.getWorldDirection(v);U.uC.value.set(cp.x+v.x*5,cp.y+1.5,cp.z+v.z*5);U.am.value=X.r*mix(.8,.62,G.haze.nt.value);U.nr.value=mix(1.2,4.6,e)}was=rain.visible;
-  sm.visible=X.r>.1&&st!=='menu';if(sm.visible){acc+=dt*X.r*(tier?95:55);while(acc>1){acc--;const q=sp[si++%SN],a=G.ahead(b.road,b.s,1.5+R()*R()*17),u=(R()-.5)*6.4;q.t=0;q.x=a.x+Math.cos(a.h)*u;q.y=a.y+.035;q.z=a.z+Math.sin(a.h)*u;q.k=.7+R()*.7}Q.identity();for(let i=0;i<SN;i++){const q=sp[i];q.t+=dt;const l=q.t/.36,z=l<1?(.03+l*.14)*q.k:0;M.compose(v.set(q.x,q.y,q.z),Q,s.set(z,1,z));sm.setMatrixAt(i,M)}sm.instanceMatrix.needsUpdate=true}
+  sm.visible=X.r>.1&&st!=='menu';if(sm.visible){acc+=dt*X.r*(tier?95:55);while(acc>1){acc--;const q=sp[si++%SN],a=G.ahead(b.road,b.s,1.5+R()*R()*17,b.dir),u=(R()-.5)*6.4;q.t=0;q.x=a.x+Math.cos(a.h)*u;q.y=a.y+.035;q.z=a.z+Math.sin(a.h)*u;q.k=.7+R()*.7}Q.identity();for(let i=0;i<SN;i++){const q=sp[i];q.t+=dt;const l=q.t/.36,z=l<1?(.03+l*.14)*q.k:0;M.compose(v.set(q.x,q.y,q.z),Q,s.set(z,1,z));sm.setMatrixAt(i,M)}sm.instanceMatrix.needsUpdate=true}
   /* umbrellas pop open one after another */
   const open=X.r>.3;let any=false;ppl.forEach((p,i)=>{uk[i]=clamp(uk[i]+(open&&X.r>.3+(i%5)*.12?dt*3.2:-dt*1.6),0,1);if(uk[i]>0)any=true});ub.visible=any;if(any){ppl.forEach((p,i)=>{const k=p.g.visible?uk[i]:0;if(!k){M.makeScale(0,0,0)}else{const o=k<1?1+Math.sin(k*Math.PI)*.18:1,f=k*o;p.g.updateMatrix();Q.setFromEuler(E.set(.10,0,-.05+Math.sin(T*1.3+i)*.03));L.compose(v.set(-.33,.06,-.27),Q,s.set(Math.max(.05,f),mix(.86,1,k),Math.max(.05,f)));M.multiplyMatrices(p.g.matrix,L)}ub.setMatrixAt(i,M)});ub.instanceMatrix.needsUpdate=true}
   /* rainbow */

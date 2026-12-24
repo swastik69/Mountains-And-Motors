@@ -1,6 +1,6 @@
 /* ANIMALS: yaks, a goat herd that crosses the road, monkeys on the hairpin walls, and one hidden red panda on every ride */
 {
-const {clamp,mix,sst,rnd}=G,K=G.K,V3=THREE.Vector3,S=n=>G.sec(n).s0,R=id=>G.road(id),J=a=>K.join(a);
+const {clamp,mix,sst,rnd}=G,K=G.K,V3=THREE.Vector3,J=a=>K.join(a);
 const ball=(r,c,x,y,z,s=[1,1,1],d=1,sh=.15,rx=0)=>K.mv(K.paint(new THREE.IcosahedronGeometry(r,d),c,0,sh,3),x,y,z,rx,0,0,s);
 const leg=(x,z,h,r,c,f)=>[K.cyl(r,r*.85,h,9,c,x,h/2,z),K.box(r*2.1,r*1.2,r*2.4,f,x,r*.5,z-r*.3)];
 /* all of them face -z */
@@ -17,32 +17,31 @@ const pandaSit=()=>J([ball(.24,OR,0,.26,.05,[.95,.9,1.25],2),ball(.17,BK,0,.18,-
 const pandaUp=()=>J([ball(.23,OR,0,.42,.04,[.92,1.35,.85],2),ball(.18,BK,0,.42,-.06,[.95,1.45,.75],2,0),...[-1,1].flatMap(s=>[K.tube([s*.11,.2,0],[s*.13,.03,-.05],.08,BK,8,.07),K.tube([s*.17,.6,-.04],[s*.33,.86,-.14],.062,BK,8,.055)])]);
 const stump=()=>J([K.mv(K.paint(new THREE.CylinderGeometry(.42,.52,.62,14),'#96613f',0,.25,1),0,.2,0),K.cyl(.38,.38,.05,14,'#f0cf9d',0,.52,0),ball(.3,'#5cb83a',-.25,.46,.12,[1.2,.35,1]),ball(.2,'#7cc83e',.28,.36,.22,[1,.5,1])]);
 
-const spotAt=(s,u)=>{const q=G.at(s);return[q.x+Math.cos(q.h)*u,q.z+Math.sin(q.h)*u]};
-const spots=[[R('A'),R('A').s1-52,7],[R('B'),R('B').s0+22,7],[R('B'),R('B').s1-26,7],[R('C'),S('Tumling')-20,7],[R('C'),R('C').s0+10,7],[R('D1'),S('Rhododendron wood')+62,7],[R('U1'),R('U1').s1-68,7],[R('U2'),R('U2').s1-66,7]].filter(([,s,u])=>{const[x,z]=spotAt(s,u);return!G.onRail(x,z,2.4)&&G.nearest(x,z).d>5.8});
-/* keep rocks and bushes from hiding the panda or blocking the train */
-{const l=spots.map(([,s,u])=>spotAt(s,u));G.blocked=(x,z,k)=>{const big=k==='rockB'||k==='rockA';if(G.onRail(x,z,big?4.6:1.9))return true;for(const[a,b]of l)if((x-a)**2+(z-b)**2<(big?30:3.2))return true;return false}}
+const spotAt=(s,u)=>{const q=G.at(s);return[q.x+Math.cos(q.h)*u,q.z+Math.sin(q.h)*u]},soft=k=>k!=='up'&&k!=='drop'&&k!=='river';
+/* flat places beside the road, spread over the whole state */
+const places=(n,u0,ph)=>{const o=[];for(const r of G.roads){if(r.exit)continue;const m=Math.max(1,Math.round(r.len/900*n));for(let i=0;i<m;i++){const s0=r.s0+r.len*(i+.5+ph)/(m+.6);for(let d=0;d<80;d+=6){const s=s0+d;if(s>r.s1-20)break;const z=G.secAt(s),sd=soft(z.R)?1:soft(z.L)?-1:0;if(!sd||z[sd>0?'R':'L']==='village')continue;const[x,Z]=spotAt(s,u0*sd);if(G.nearest(x,Z).d>5.6&&G.free(x,Z)&&Math.abs(G.H(x,Z)-G.at(s).y)<2.2){o.push([r,s,u0*sd]);break}}}}return o};
 
-G.buildAnimals=scene=>{
+G.buildAnimals=scene=>{const REG=G.region,spots=places(1.6,7,.1);{const l=spots.map(([,s,u])=>spotAt(s,u));G.solid.push(...l.map(q=>[q[0],q[1],2.2]))}
  const mk=(g,sh=true)=>{const m=new THREE.Mesh(g,G.mat);m.castShadow=sh;m.receiveShadow=true;return m},place=(s,u)=>{const q=G.at(s),x=q.x+Math.cos(q.h)*u,z=q.z+Math.sin(q.h)*u;return[x,Math.abs(u)<5.6?q.y:G.H(x,z),z,q]};
  const angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
  /* yaks graze in the meadows and stand on the passes */
- const cl=(n,f)=>G.clay(n)?f(n):null,yg=G.clay('yakbody')?{body:G.clay('yakbody'),head:G.clay('yakhead')}:yak(),yaks=[];for(const[s,u,r]of[[46,9.6,.8],[50,-9.2,2.4],[S('Ridge Pass')+88,-6.5,0],[S('Prayer flag pass')+12,-10,1.9],[S('Kanchenjunga View')+101,6.5,.3],[R('U2').s1-84,-9.6,2.6],[R('D1').s1-60,9.8,1.2],[R('C').s0+16,9.6,-1.4],[S('Tumling')-52,9.4,2]]){const[x,y,z,q]=place(s,u);if(G.onRail(x,z,3)||!G.free(x,z))continue;const g=new THREE.Group(),h=mk(yg.head);h.position.set(0,1.42,-.95);g.add(mk(yg.body),h);g.position.set(x,y-.03,z);g.rotation.y=-q.h+r;scene.add(g);yaks.push({g,h,p:rnd()*9,k:0,s});G.near.push([g,g.position,170])}
+ const cl=(n,f)=>G.clay(n)?f(n):null,yg=G.clay('yakbody')?{body:G.clay('yakbody'),head:G.clay('yakhead')}:yak(),yaks=[];for(const[,s,u]of(REG.id==='sikkim'||REG.id==='arunachal'||REG.id==='kashmir')?places(2.4,9.6,.3).filter(q=>G.at(q[1]).y>(REG.id==='kashmir'?120:200)||REG.id==='sikkim'&&G.at(q[1]).y>180):[]){const r=(s*.37)%6;const[x,y,z,q]=place(s,u);if(!G.free(x,z))continue;const g=new THREE.Group(),h=mk(yg.head);h.position.set(0,1.42,-.95);g.add(mk(yg.body),h);g.position.set(x,y-.03,z);g.rotation.y=-q.h+r;scene.add(g);yaks.push({g,h,p:rnd()*9,k:0,s});G.near.push([g,g.position,170])}
  /* monkeys on the walls */
- const mg=G.clay('monkeybody')?{body:G.clay('monkeybody'),head:G.clay('monkeyhead')}:monkey(),mon=[];for(const o of G.sections)if(/^Hairpin/.test(o.name||'')){let m=0,bi=0,sg=1;for(let i=o.s0/2|0;i<(o.s0+o.l+14)/2;i++){const a=G.path.h[i-2],b=G.path.h[i+2],k=Math.atan2(Math.sin(b-a),Math.cos(b-a));if(Math.abs(k)>m){m=Math.abs(k);bi=i;sg=-Math.sign(k)}}
+ const mg=G.clay('monkeybody')?{body:G.clay('monkeybody'),head:G.clay('monkeyhead')}:monkey(),mon=[];for(const o of G.sections)if(/bend|Hairpin/.test(o.name||'')&&(o.s0/90|0)%2===0){let m=0,bi=0,sg=1;for(let i=o.s0/2|0;i<(o.s0+o.l+14)/2;i++){const a=G.path.h[i-2],b=G.path.h[i+2],k=Math.atan2(Math.sin(b-a),Math.cos(b-a));if(Math.abs(k)>m){m=Math.abs(k);bi=i;sg=-Math.sign(k)}}
   [-6.4,-5.1,3.6].forEach((d,j)=>{const[x,,z,q]=place(bi*2+d,sg*5.25);if(!G.free(x,z))return;const g=new THREE.Group(),h=mk(mg.head,false),e=j===1?.72:1;h.position.set(0,.5,-.03);g.add(mk(mg.body),h);g.scale.setScalar(e*1.15);g.position.set(x,q.y+.77,z);g.rotation.y=-q.h+(sg>0?Math.PI/2:-Math.PI/2);scene.add(g);mon.push({g,h,y:q.y+.77,p:rnd()*9,j:0,met:0});G.near.push([g,g.position,95])})}
  /* one herd, used at whichever crossing comes next */
  const gg=G.clay('goat0body')?[0,1,2].map(i=>({body:G.clay('goat'+i+'body'),a:G.clay('goat'+i+'a'),b:G.clay('goat'+i+'b')})):[goat('#fff6e8','#e6d3bd'),goat('#8a5a40','#fff3e2'),goat('#4d4152','#e6d3bd')],herd=[0,1,0,2,0,1,0,2].map((k,i)=>{const g=new THREE.Group(),a=mk(gg[k].a),b=mk(gg[k].b);a.position.y=b.position.y=.45;g.add(mk(gg[k].body),a,b);g.scale.setScalar(i%3===2?.72:1.04);g.visible=false;scene.add(g);return{g,a,b,i}});
- const sites=[{road:R('C'),s:S('Tumling')-36},{road:R('D1'),s:S('Rhododendron wood')+34},{road:R('A'),s:R('A').s1-78}];for(const o of sites){o.gate={road:o.road,s:o.s,closed:false,pad:6};G.gates.push(o.gate);o.on=false;o.t=0}
+ const sites=places(.9,7,.55).map(([road,s])=>({road,s})).filter(o=>soft(G.secAt(o.s).L)&&soft(G.secAt(o.s).R));G.gates=[];for(const o of sites){o.gate={road:o.road,s:o.s,closed:false,pad:6};G.gates.push(o.gate);o.on=false;o.t=0}
  let site=null;const setSite=o=>{site=o;o.u=herd.map((_,i)=>-(6.9+(i%3)*1.0+rnd()*.5));for(const h of herd)h.g.visible=true};
  /* the red panda */
  const pd=new THREE.Group(),sit=new THREE.Group(),up=new THREE.Group(),hd=mk(G.clay('pandahead')||pandaHead()),tl=mk(G.clay('pandatail')||tail());sit.add(mk(G.clay('pandasit')||pandaSit()));up.add(mk(G.clay('pandaup')||pandaUp()));up.visible=false;tl.position.set(0,.2,.18);const top=new THREE.Group();top.position.y=.54;top.add(sit,up,hd,tl);pd.add(mk(stump()),top);pd.scale.setScalar(1.6);pd.visible=false;scene.add(pd);
  const A=G.animals={found:false,near:false,spot:null,hint:0,yaks,mon,herd,sites,spots,pd,
-  reset(pick){for(const o of sites){o.on=o.done=false;o.t=0;o.gate.closed=false}site=null;for(const h of herd)h.g.visible=false;const rt=G.route(),l=spots.filter(q=>rt.includes(q[0]));A.spot=l[pick===undefined?Math.floor(Math.random()*l.length):pick%l.length];A.found=A.near=false;A.hint=0;A.f=0;const[x,y,z,q]=place(A.spot[1],A.spot[2]);pd.position.set(x,y-.06,z);pd.rotation.y=-q.h+Math.sign(A.spot[2])*(Math.PI/2-.5);sit.visible=true;up.visible=false}};
+  reset(pick){for(const o of sites){o.on=o.done=false;o.t=0;o.gate.closed=false}site=null;for(const h of herd)h.g.visible=false;const l=spots.length?spots:[[G.roads[0],40,7]];A.spot=l[pick===undefined?Math.floor(Math.random()*l.length):pick%l.length];A.found=A.near=false;A.hint=0;A.f=0;const[x,y,z,q]=place(A.spot[1],A.spot[2]);pd.position.set(x,y-.06,z);pd.rotation.y=-q.h+Math.sign(A.spot[2])*(Math.PI/2-.5);sit.visible=true;up.visible=false}};
  G.stepAnimals=(dt,t,b,wave,say,snd,toast)=>{let slow;
   /* goats */
-  let n=null;for(const o of sites)if(o.road===b.road&&!o.done){const D=o.s-b.s;if(D>-14&&D<150)n=o}
+  let n=null;for(const o of sites)if(o.road===b.road&&!o.done){const D=(o.s-b.s)*b.dir;if(D>-14&&D<150)n=o}
   if(n&&site!==n)setSite(n);
-  if(site){const o=site,D=o.s-b.s;if(b.road!==o.road||D<-150){for(const h of herd)h.g.visible=false;site=null}else{
+  if(site){const o=site,D=(o.s-b.s)*b.dir;if(b.road!==o.road||D<-150){for(const h of herd)h.g.visible=false;site=null}else{
     if(!o.on&&!o.done&&D<44&&D>4){o.on=true;o.t=0;snd.bleat();say('Meh! Meh!',herd[2].g,1.6)}
     let busy=false,left=0;if(o.on){o.t+=dt;if((o.bl=(o.bl||1.4)-dt)<0){o.bl=1.3+rnd()*1.6;snd.bleat()}}
     for(const h of herd){let m=0,u=o.u[h.i];const end=7+(h.i%4)*.75;if(o.on&&o.t>h.i*.5){const stare=h.i===4&&u>-1.4&&u<-.9&&(o.st=(o.st||0)+dt)<1.5;if(u<end&&!stare){m=(1.75+(h.i%3)*.18)*(wave>.4||G.hornT>0?1.7:1);u+=m*dt}else if(stare)h.look=1}o.u[h.i]=u;if(u<end&&o.on)left++;if(Math.abs(u)<4.3&&o.on)busy=true;
@@ -53,7 +52,7 @@ G.buildAnimals=scene=>{
   /* monkeys */
   for(const m of mon){if(!m.g.visible)continue;const dx=b.p.x-m.g.position.x,dz=b.p.z-m.g.position.z,d=Math.hypot(dx,dz),f=angle(Math.atan2(-dx,-dz),m.g.rotation.y);m.h.rotation.set(Math.sin(t*1.3+m.p)*.12,d<24?clamp(f,-1.3,1.3):Math.sin(t*.7+m.p)*.9,d<24?Math.sin(t*2+m.p)*.12:0);if(d<17&&wave>.5&&!m.met){m.met=1;m.j=.9;G.traffic.waves++;snd.monkey();say('Oo oo!',m.g,1.1)}if(d>60)m.met=0;m.j=Math.max(0,m.j-dt);m.g.position.y=m.y+Math.abs(Math.sin(m.j/.9*Math.PI*2))*.38}
   /* red panda */
-  {const q=A.spot;A.near=false;const D=q?q[1]-b.s:1e9,on=q&&q[0]===b.road&&D>-40&&D<170;pd.visible=!!on;if(on){const d=Math.hypot(pd.position.x-b.p.x,pd.position.z-b.p.z);A.near=d<21&&D>-2&&!A.found;if(D<62&&!A.hint&&!A.found){A.hint=1;snd.rustle();toast('Something is hiding here','Look at the roadside and wave')}
+  {const q=A.spot;A.near=false;const D=q?(q[1]-b.s)*b.dir:1e9,on=q&&q[0]===b.road&&D>-40&&D<170;pd.visible=!!on;if(on){const d=Math.hypot(pd.position.x-b.p.x,pd.position.z-b.p.z);A.near=d<21&&D>-2&&!A.found;if(D<62&&!A.hint&&!A.found){A.hint=1;snd.rustle();toast('Something is hiding here','Look at the roadside and wave')}
     if(A.near&&wave>.4){A.found=true;sit.visible=false;up.visible=true;snd.hey();toast('A red panda!','You spotted it')}
     A.f=mix(A.f,A.found?1:0,.12);const f=angle(Math.atan2(-(b.p.x-pd.position.x),-(b.p.z-pd.position.z)),pd.rotation.y);hd.position.set(0,mix(.44,.86,A.f)+Math.sin(t*2)*.008,mix(-.27,-.05,A.f));hd.rotation.set(0,clamp(f,-1.1,1.1)*.8,Math.sin(t*1.1)*.1);tl.rotation.y=Math.sin(t*1.7)*.35}}
   return slow};
