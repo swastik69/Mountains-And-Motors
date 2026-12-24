@@ -5,6 +5,7 @@ Every version from 0.2 on can still be opened. To try an old one, download it, t
 Up to 0.14 the game was called *Ghat Rider*.
 
 ## 1.6.0 · 25 December 2026 · Nobody left behind
+[Files](https://github.com/swastik69/Mountains-And-Motors/tree/aec65a6fb057e2fbb4da236b21c651fbbf133dd8) · [Download](https://github.com/swastik69/Mountains-And-Motors/archive/aec65a6fb057e2fbb4da236b21c651fbbf133dd8.zip)
 
 - Fixed: the view could turn black while the buttons and the map kept working, and only a restart helped. It happened when a call or another app covered the game for a moment. The view now repairs itself, and if a phone takes the graphics away completely, they come back by themselves too
 - Fixed: rooms closed after about 30 seconds without signal, or when another app was opened. A rider who drops out keeps the place, the seat and the friends for up to three minutes, and returns to the same road even when the page has to load again
