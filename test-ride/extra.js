@@ -135,6 +135,14 @@
   function hello() {
     const n = D.st.get("name", "");
     $("hello").textContent = n ? `Welcome back, ${n}. The road is waiting.` : "";
+    const km = D.st.get("km", 0) || 0, camps = D.st.get("camps", 0) || 0, waves = D.st.get("waves", 0) || 0, seen = (D.st.get("seen", []) || []).length;
+    let so = $("soFar"); if (!so) { so = document.createElement("p"); so.id = "soFar"; so.style.cssText = "margin:.4em 0 0;font-size:14px;opacity:.85;line-height:1.45"; $("hello").after(so) }
+    const bits = [];
+    if (km >= .1) bits.push(`${km.toFixed(1)} km ridden`);
+    if (seen > 1) bits.push(`${seen} places`);
+    if (camps) bits.push(`${camps} campfire${camps > 1 ? "s" : ""}`);
+    if (waves) bits.push(`${waves} wave${waves > 1 ? "s" : ""}`);
+    so.textContent = (bits.length ? "Your road so far: " + bits.join(" · ") + ". " : "") + (camps ? "" : "Friends are waiting round a campfire at the end of the forest road.");
   }
 
   /* ---------- opening film: the office, then the hills ---------- */
@@ -330,12 +338,14 @@
     D.mm = { shots, P1, P2, view(sh, t) { const f = sh.f(t), c = D.cam; c.position.copy(P1); c.up.set(0, 1, 0); c.lookAt(P2); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld() } };
     addUI(); hello(); showGear();
     { let lt = performance.now(); const loop = () => { requestAnimationFrame(loop); const t = performance.now(), dt = Math.min(.1, (t - lt) / 1000); lt = t; waveStep(dt) }; loop() }
-    let lastShown = "";
+    let lastShown = "", kmAcc = 0;
+    { const seen = D.st.get("seen", []) || []; if (!seen.includes(D.PLACE.k)) { seen.push(D.PLACE.k); D.st.set("seen", seen) } }
     setInterval(() => {
       const g = D.ctl && D.ctl.auto ? "A" + autoGear(Math.abs(D.b.v)) : D.gear + "";
       if (g !== lastShown) { lastShown = g; showGear() }
       if (lugT > .9) { lugT = 0; say("Too slow for this gear. Shift down ▼") }
       lugT = Math.max(0, lugT - .02); watchRoad();
+      if (B.classList.contains("go") && !B.classList.contains("film") && D.b) { kmAcc += Math.abs(D.b.v) * .2 / 1000; if (kmAcc > .05) { D.st.set("km", (D.st.get("km", 0) || 0) + kmAcc); kmAcc = 0 } }
     }, 200);
     // the ride starts in first gear, and greets the rider by name
     $("start").addEventListener("click", () => {
