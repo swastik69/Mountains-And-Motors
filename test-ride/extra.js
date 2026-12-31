@@ -66,6 +66,7 @@
 #gearBox{right:calc(186px + var(--sr));bottom:calc(92px + var(--sb));display:flex;flex-direction:column;gap:8px;align-items:center}
 #gearBox button{width:54px;height:46px;border-radius:14px;background:var(--glass);border:1.5px solid var(--line);font-size:20px;font-weight:700;text-shadow:0 1px 3px #000a}
 #gearBox button:active{background:rgba(242,163,60,.6)}
+#waveB{left:calc(20px + var(--sl));bottom:calc(150px + var(--sb));height:48px;padding:0 20px}.short #waveB{bottom:calc(126px + var(--sb))}
 #gearN{font-size:30px;font-weight:700;min-width:54px;text-align:center;text-shadow:0 1px 6px #000c;font-variant-numeric:tabular-nums}#gearN.rev{color:#ff7a5c}
 #speed{bottom:calc(16px + var(--sb))!important}
 .short #gearBox{bottom:calc(76px + var(--sb));right:calc(160px + var(--sr))}.short #gearBox button{height:40px;width:48px}
@@ -94,9 +95,11 @@
     gb.id = "gearBox"; gb.className = "hud";
     gb.innerHTML = `<button id="gUp" aria-label="Shift up">▲</button><div id="gearN" aria-live="polite">1</div><button id="gDn" aria-label="Shift down">▼</button>`;
     app.append(gb);
+    const wb = document.createElement("button"); wb.id = "waveB"; wb.className = "hud chip"; wb.textContent = "Wave"; wb.setAttribute("aria-label", "Wave"); app.append(wb);
+    wb.addEventListener("pointerdown", e => { e.preventDefault(); wave() });
     $("gUp").addEventListener("pointerdown", e => { e.preventDefault(); shift(1) });
     $("gDn").addEventListener("pointerdown", e => { e.preventDefault(); shift(-1) });
-    addEventListener("keydown", e => { if (e.repeat || e.target.tagName === "INPUT") return; if (e.key === "e" || e.key === "E") shift(1); if (e.key === "q" || e.key === "Q") shift(-1) });
+    addEventListener("keydown", e => { if (e.repeat || e.target.tagName === "INPUT") return; if (e.key === "e" || e.key === "E") shift(1); if (e.key === "q" || e.key === "Q") shift(-1); if (e.key === "f" || e.key === "F") wave() });
     // logo on the title
     const h1 = document.querySelector("#title h1");
     h1.insertAdjacentHTML("beforebegin", LOGO);
@@ -161,11 +164,21 @@
         { const sd = D.H(P1.x - tz * 7.5, P1.z + tx * 7.5) < D.H(P1.x + tz * 7.5, P1.z - tx * 7.5) ? 1 : -1; P1.x += -tz * 7.5 * sd; P1.z += tx * 7.5 * sd }
         P1.y = Math.max(P1.y + 2.2, D.H(P1.x, P1.z) + 1.6);
         railAt(R.T0 - 2, P2); P2.y += 2.6; return 46 - t * 6 } });
-      if (R.B0 && R.B1) list.push({ d: 8, cap: "Over the old stone bridge", f(t) {
-        const m = (R.B0 + R.B1) / 2, [tx, tz] = railSide(m); railAt(m, P2);
-        const sd = D.H(P2.x - tz * 34, P2.z + tx * 34) < D.H(P2.x + tz * 34, P2.z - tx * 34) ? 1 : -1;
-        P1.set(P2.x - tz * 34 * sd + tx * (12 - t * 24), 0, P2.z + tx * 34 * sd + tz * (12 - t * 24)); P1.y = Math.max(D.H(P1.x, P1.z) + 1.8, P2.y - 14);
-        P2.y += 1; return 50 } });
+      if (R.B0 && R.B1) {
+        // find a spot that sees the bridge with no tree or hill in the way
+        const m = (R.B0 + R.B1) / 2, [tx, tz] = railSide(m), B = railAt(m, new D.THREE.Vector3()), best = { s: 1e9 }, TR = D.W.trees.filter(t => Math.abs(t.x - B.x) < 130 && Math.abs(t.z - B.z) < 130);
+        for (const sd of [1, -1]) for (const dist of [36, 48, 62]) for (const up of [-2, 3, 8]) for (const al of [-24, -12, 0, 12, 24]) {
+          const x = B.x - tz * dist * sd + tx * al, z = B.z + tx * dist * sd + tz * al, y = Math.max(D.H(x, z) + 3.6, B.y + up);
+          let sc = Math.abs(up - 3) * .3 + dist * .05 + Math.abs(al) * .08;
+          for (let k = 1; k < 12; k++) { const f = k / 12, px = x + (B.x - x) * f, pz = z + (B.z - z) * f, py = y + (B.y + 1 - y) * f; if (D.H(px, pz) > py - .5) sc += 30 }
+          for (const e of [-8, 0, 8]) { const cx = x + tx * e, cz = z + tz * e;
+            for (const tr of TR) { const ax = tr.x - cx, az = tr.z - cz, bx = B.x - cx, bz = B.z - cz, L2 = bx * bx + bz * bz, u = (ax * bx + az * bz) / L2; if (u < -.05 || u > .9) continue; const dx = ax - bx * u, dz = az - bz * u, r2 = dx * dx + dz * dz, L = L2 ** .5, w = Math.max(4.5, u * L * .5); if (r2 < w * w) sc += 60 * (1 - u) } }
+          if (sc < best.s) Object.assign(best, { s: sc, x, y, z, sd });
+        }
+        list.push({ d: 8, cap: "Over the old stone bridge", f(t) {
+          railAt(m, P2); P1.set(best.x + tx * (8 - t * 16), best.y, best.z + tz * (8 - t * 16)); P1.y = Math.max(P1.y, D.H(P1.x, P1.z) + 3.2);
+          P2.y += 1; return 50 } });
+      }
     }
     list.push({ d: 7, cap: "", f(t) {
       const b = D.b, s = Math.sin(b.yaw), k = -Math.cos(b.yaw);
@@ -173,7 +186,7 @@
       P2.set(b.x, b.y + 1.1, b.z); return 44 } });
     list.push({ d: 6.5, logo: 1, f(t) {
       const b = D.b, s = Math.sin(b.yaw), k = -Math.cos(b.yaw);
-      P1.set(b.x - s * (12 + t * 26), 0, b.z - k * (12 + t * 26)); P1.y = Math.max(b.y + 4 + t * 26, D.H(P1.x, P1.z) + 2);
+      P1.set(b.x - s * (14 + t * 30), 0, b.z - k * (14 + t * 30)); P1.y = Math.max(b.y + 7 + t * 34, D.H(P1.x, P1.z) + 9);
       P2.set(b.x + s * 40, b.y + 6, b.z + k * 40); return 56 } });
     return list;
   }
@@ -195,13 +208,30 @@
     black.style.opacity = 1; big.classList.remove("on"); cap.classList.remove("on");
     music(true);
     D.ctl.auto = D.ctl.auto || 1; B.classList.add("auto");
+    // the office: the film made for the game, or its story as text if the film can't play
+    const OFFICE = "https://assets.vidiq.com/compositions/1308f898-7727-47f3-9301-ba968acb54fe/z43w9mj0rxm4bryofhmh4eht.mp4";
+    let vid = F.querySelector("video");
+    if (!vid) { vid = document.createElement("video"); vid.muted = true; vid.playsInline = true; vid.preload = "auto"; vid.setAttribute("playsinline", ""); vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s"; F.insertBefore(vid, F.querySelector(".bar")); }
+    let went = 0;
+    const toHills = () => { if (!filmOn || went) return; went = 1; vid.style.opacity = 0; setTimeout(() => { try { vid.pause() } catch { } }, 1000); line.classList.remove("on"); startShots(); black.style.opacity = 0 };
+    const asText = () => { if (went || vid.dataset.ok) return; vid.dataset.bad = 1; textLines() };
+    vid.onplaying = () => { if (vid.dataset.bad) return; vid.dataset.ok = 1; vid.style.opacity = 1; black.style.opacity = 0;
+      line.className = "line"; line.textContent = "Monday. 9:47 in the morning."; line.style.top = "78%"; line.classList.add("on"); later(() => line.classList.remove("on"), 3200);
+      later(() => { line.textContent = "He looks at it a second too long."; line.classList.add("on") }, 11000); later(() => line.classList.remove("on"), 14500); };
+    vid.onended = () => { black.style.opacity = 1; later(toHills, 900) };
+    vid.onerror = asText;
+    vid.src = OFFICE; vid.currentTime = 0; vid.play().catch(asText);
+    later(() => { if (!vid.dataset.ok) asText() }, 6000);
+    function textLines() {
+    line.style.top = "";
     let at = 600;
     for (const [txt, ms, cls] of lines) {
       later(() => { line.className = "line " + (cls || ""); line.textContent = txt; requestAnimationFrame(() => line.classList.add("on")) }, at);
       later(() => line.classList.remove("on"), at + ms - 700);
       at += ms;
     }
-    later(() => { line.textContent = ""; startShots(); black.style.opacity = 0 }, at);
+    later(() => { line.textContent = ""; toHills() }, at);
+    }
   }
   function startShots() {
     const list = shots(), F = $("film"), cap = F.querySelector(".cap"), big = F.querySelector(".big");
@@ -229,7 +259,7 @@
     if (!filmOn) return;
     filmOn = 0; tm.forEach(clearTimeout); tm = []; D.camHook = null;
     const F = $("film"); F.querySelector(".black").style.opacity = 0; F.querySelector(".big").classList.remove("on"); F.querySelector(".cap").classList.remove("on"); F.querySelector(".line").classList.remove("on");
-    music(false); D.st.set("film", 1);
+    music(false); D.st.set("film", 1); { const v = F.querySelector("video"); if (v) { v.pause(); v.style.opacity = 0; delete v.dataset.ok; delete v.dataset.bad } }
     if (D.train) { D.train.userData.st.go = 0; D.train.userData.reset() }
     D.fade ? D.fade(() => { B.classList.remove("film"); D.cut && D.cut() }) : B.classList.remove("film");
     if (!D.st.get("name", "")) setTimeout(() => profile(), 700);
@@ -270,10 +300,35 @@
     setTimeout(() => { black.style.opacity = 0; line.classList.remove("on") }, 1600);
     setTimeout(() => { B.classList.remove("film"); $("start").click() }, 3000);
   }
+
+  /* ---------- wave: the rider raises a hand, and the road answers ---------- */
+  let wT = -1;
+  function wave() {
+    if (wT >= 0 || filmOn) return; wT = 0;
+    const N = D.mo && D.mo.userData.N; if (!N || !N.wrider) return;
+    const tr = D.train && D.train.userData.st, near = tr && tr.near < 60;
+    const W = D.W, st = W.m.stall && W.roads[0] && W.roads[0].P[Math.min(W.roads[0].P.length - 1, W.m.stall.i)];
+    const atStall = st && Math.hypot(D.b.x - st.x, D.b.z - st.z) < 45;
+    const n = D.st.get("waves", 0) + 1; D.st.set("waves", n);
+    setTimeout(() => {
+      if (near) { tr.whistle = 1; say("The train driver toots back") }
+      else if (atStall) say("The chai aunty waves back. \"Aaram se jaana!\"");
+      else if (D.pill && Math.random() < .5) say("Your pillion waves too");
+      else say(n === 1 ? "You waved at the hills. The hills don't mind" : ["Namaste, pahad!", "A wave for the road", "Somebody in a tea garden waves back"][n % 3]);
+    }, 700);
+  }
+  function waveStep(dt) {
+    const N = D.mo && D.mo.userData.N; if (!N || !N.wrider || wT < 0) return;
+    wT += dt; const up = Math.min(1, wT / .35), down = wT > 2 ? Math.max(0, 1 - (wT - 2) / .4) : 1, a = Math.min(up, down);
+    N.wrider.value.set(a * a * (3 - 2 * a), wT * 9);
+    if (wT > 2.4) { wT = -1; N.wrider.value.set(0, 0) }
+  }
   /* ---------- start ---------- */
   wait().then(() => {
     D.gear = D.st.get("gear", 1); D.gearOn = 1; D.gasA = gasA; D.rpm = rpm;
+    D.mm = { shots, P1, P2, view(sh, t) { const f = sh.f(t), c = D.cam; c.position.copy(P1); c.up.set(0, 1, 0); c.lookAt(P2); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld() } };
     addUI(); hello(); showGear();
+    { let lt = performance.now(); const loop = () => { requestAnimationFrame(loop); const t = performance.now(), dt = Math.min(.1, (t - lt) / 1000); lt = t; waveStep(dt) }; loop() }
     let lastShown = "";
     setInterval(() => {
       const g = D.ctl && D.ctl.auto ? "A" + autoGear(Math.abs(D.b.v)) : D.gear + "";
