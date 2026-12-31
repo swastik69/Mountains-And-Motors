@@ -312,6 +312,7 @@
     const n = D.st.get("waves", 0) + 1; D.st.set("waves", n);
     setTimeout(() => {
       if (near) { tr.whistle = 1; say("The train driver toots back") }
+      else if (D.trafficNear && D.trafficNear()) say(["The rider coming down waves back. Ride safe!", "A wave back, and a little horn", "Two riders, one road. Waves both ways"][n % 3]);
       else if (atStall) say("The chai aunty waves back. \"Aaram se jaana!\"");
       else if (D.pill && Math.random() < .5) say("Your pillion waves too");
       else say(n === 1 ? "You waved at the hills. The hills don't mind" : ["Namaste, pahad!", "A wave for the road", "Somebody in a tea garden waves back"][n % 3]);
@@ -325,7 +326,7 @@
   }
   /* ---------- start ---------- */
   wait().then(() => {
-    D.gear = D.st.get("gear", 1); D.gearOn = 1; D.gasA = gasA; D.rpm = rpm;
+    D.gear = D.st.get("gear", 1); D.gearOn = 1; D.gasA = gasA; D.rpm = rpm; D.say = say;
     D.mm = { shots, P1, P2, view(sh, t) { const f = sh.f(t), c = D.cam; c.position.copy(P1); c.up.set(0, 1, 0); c.lookAt(P2); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld() } };
     addUI(); hello(); showGear();
     { let lt = performance.now(); const loop = () => { requestAnimationFrame(loop); const t = performance.now(), dt = Math.min(.1, (t - lt) / 1000); lt = t; waveStep(dt) }; loop() }

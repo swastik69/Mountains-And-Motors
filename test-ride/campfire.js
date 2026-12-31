@@ -51,7 +51,7 @@
       const f = D.mo.clone(true), x = Math.cos(t) * r, z = Math.sin(t) * r;
       f.position.set(C.x + x, C.y + gy(x, z) + .02, C.z + z);
       const dx = -x, dz = -z, tang = Math.atan2(dx, -dz) + 1.15;   // nose past the fire, rider turned towards it
-      f.rotation.set(0, -tang, 0); f.visible = true; D.S.add(f); friends.push(f);
+      f.rotation.set(0, Math.PI / 2 - tang, 0, "YZX"); f.visible = true; D.S.add(f); friends.push(f);
     });
 
     /* the fire: flames, glow, sparks, smoke */
