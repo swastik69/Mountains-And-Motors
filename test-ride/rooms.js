@@ -60,7 +60,7 @@
           clearTimeout(t0); myId = d.id || myId; state = "on"; tries = 0; peers.clear();
           for (const [k, s] of d.peers || []) if (k !== myId) peers.set(k, { s: s || {}, at: performance.now() });
           me.send(JSON.stringify(mine)); draw();
-          if (peers.size) say(`You're in room ${code} with ${[...peers.values()].map(p => p.s.n || "a friend").join(", ")}`); else say(`Room ${code} is open. Share the code with friends`);
+          if (peers.size) say(`You're in room ${code} with ${[...peers.values()].map(p => p.s.n || "a friend").join(", ")}`); else say(fresh ? `Room ${code} is open. Share the code with friends` : `Nobody is in room ${code} yet. Check the code with your friend`);
         } else if (d.t === "p" && d.id !== myId) {
           const o = peers.get(d.id), s = Object.assign({}, o ? o.s : {}, d.s); for (const k in s) if (s[k] === null) delete s[k];
           if (!o && s.n) say(`${s.n} joined the ride`);
