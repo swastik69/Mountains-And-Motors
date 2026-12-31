@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>room check</title><pre id="o">checking…</pre><script>
+const o=document.getElementById('o'),log=s=>o.textContent+="\n"+s;
+const code=String(10000+Math.floor(Math.random()*89999));
+try{const ws=new WebSocket("wss://mountains-and-motors-rooms.swastik69.workers.dev/room/"+code+"?id=abcd1234&key=00112233445566778899aabbccddeeff&new=1");
+ws.onopen=()=>log("open");ws.onmessage=e=>{log("msg "+String(e.data).slice(0,200));try{ws.send('{"bye":1}');ws.close(1000)}catch(_){}};ws.onclose=e=>log("close "+e.code);ws.onerror=()=>log("error");}catch(e){log("throw "+e.message)}
+setTimeout(()=>log("done"),6000);
+</script>
