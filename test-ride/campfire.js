@@ -8,6 +8,8 @@
 
     /* pick a flat clearing beside the last stretch of road, away from trees and rocks */
     let best = { s: 1e9 };
+    const E = P[L - 80], TR = W.trees.filter(t => Math.abs(t.x - E.x) < 160 && Math.abs(t.z - E.z) < 160), RK = W.rocks.filter(t => Math.abs(t.x - E.x) < 160 && Math.abs(t.z - E.z) < 160), RP = [];
+    for (const R of W.roads) for (let j = 0; j < R.P.length; j += 2) if (Math.abs(R.P[j].x - E.x) < 170 && Math.abs(R.P[j].z - E.z) < 170) RP.push(R.P[j]);
     for (let i = L - 34; i > L - 130; i -= 3) {
       const p = P[i], n = P[i + 2], dx = n.x - p.x, dz = n.z - p.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
       for (const sd of [1, -1]) for (const off of [12, 14, 16, 18]) {
@@ -16,10 +18,10 @@
         for (let a = 0; a < 8; a++) { const h = H(x + Math.cos(a * .785) * 5.5, z + Math.sin(a * .785) * 5.5); hmin = Math.min(hmin, h); hmax = Math.max(hmax, h) }
         let s = (hmax - hmin) * 6 + Math.abs(y - p.y) * .8 + off * .05;
         const ba = Math.atan2(p.z - z, p.x - x);
-        for (const da of [-.7, 0, .7]) { const cx = x + Math.cos(ba + da) * 6, cz = z + Math.sin(ba + da) * 6; for (const t of W.trees) { const d = Math.hypot(t.x - cx, t.z - cz); if (d < 3.5) s += (3.5 - d) * 5 } if (H(cx, cz) > y + 2.5) s += 20 }
-        for (const t of W.trees) { const d = Math.hypot(t.x - x, t.z - z); if (d < 8.5) s += (8.5 - d) * 4 }
-        for (const r of W.rocks) { const d = Math.hypot(r.x - x, r.z - z), lim = 7 + (r.s || 1) * 2.5; if (d < lim) s += (lim - d) * 4 }
-        for (const R of W.roads) for (let j = 0; j < R.P.length; j += 2) { const d = Math.hypot(R.P[j].x - x, R.P[j].z - z); if (d < 7.5) s += (7.5 - d) * 6 }
+        for (const da of [-.7, 0, .7]) { const cx = x + Math.cos(ba + da) * 6, cz = z + Math.sin(ba + da) * 6; for (const t of TR) { const d = Math.hypot(t.x - cx, t.z - cz); if (d < 3.5) s += (3.5 - d) * 5 } if (H(cx, cz) > y + 2.5) s += 20 }
+        for (const t of TR) { const d = Math.hypot(t.x - x, t.z - z); if (d < 8.5) s += (8.5 - d) * 4 }
+        for (const r of RK) { const d = Math.hypot(r.x - x, r.z - z), lim = 7 + (r.s || 1) * 2.5; if (d < lim) s += (lim - d) * 4 }
+        for (const p2 of RP) { const d = Math.hypot(p2.x - x, p2.z - z); if (d < 7.5) s += (7.5 - d) * 6 }
         if (s < best.s) best = { s, x, y, z, rx: p.x, rz: p.z, i };
       }
     }
