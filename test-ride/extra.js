@@ -43,7 +43,7 @@
   function say(t) { const e = $("toast"); if (!e) return; e.textContent = t; e.classList.add("on"); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove("on"), 1900) }
 
   /* ---------- logo ---------- */
-  const LOGO = `<svg class="logo" viewBox="0 0 760 300" role="img" aria-label="Mountains &amp; Motors"><defs>
+  const LOGO = `<svg class="logo" viewBox="0 0 760 310" role="img" aria-label="Mountains &amp; Motors"><defs>
 <linearGradient id="lgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf7ef"/><stop offset=".42" stop-color="#d9d3c6"/><stop offset=".5" stop-color="#8f8778"/><stop offset=".62" stop-color="#c9c1b1"/><stop offset="1" stop-color="#f4eee2"/></linearGradient>
 <linearGradient id="lgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#e2902a"/><stop offset=".55" stop-color="#a85a12"/><stop offset="1" stop-color="#f6b54a"/></linearGradient>
 <linearGradient id="lgM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd6de"/><stop offset="1" stop-color="#5d6a78" stop-opacity="0"/></linearGradient>
@@ -54,11 +54,10 @@
 <path d="M300 118 C 300 96, 360 98, 352 80 C 346 66, 300 72, 312 54" fill="none" stroke="#1b1d20" stroke-width="7" stroke-linecap="round"/>
 <path d="M300 118 C 300 96, 360 98, 352 80 C 346 66, 300 72, 312 54" fill="none" stroke="url(#lgG)" stroke-width="2.4" stroke-dasharray="7 6" stroke-linecap="round"/>
 <text x="380" y="196" text-anchor="middle" font-family="'Arial Black','Helvetica Neue',Impact,sans-serif" font-weight="900" font-size="92" letter-spacing="4" fill="url(#lgS)" stroke="#1b1d20" stroke-width="5" paint-order="stroke">MOUNTAINS</text>
-<g transform="translate(380 262)"><circle r="27" fill="url(#lgG)" stroke="#1b1d20" stroke-width="5"/><circle r="12" fill="none" stroke="#1b1d20" stroke-width="3"/>
-<g stroke="#1b1d20" stroke-width="2.6"><path d="M0-12V-24M0 12V24M-12 0H-24M12 0H24M-8.5-8.5L-17-17M8.5 8.5L17 17M-8.5 8.5L-17 17M8.5-8.5L17-17"/></g>
-<text y="9" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="26" fill="#1b1d20">&amp;</text></g>
-<text x="190" y="282" text-anchor="middle" font-family="'Arial Black','Helvetica Neue',Impact,sans-serif" font-weight="900" font-size="30" letter-spacing="10" fill="url(#lgG)" stroke="#1b1d20" stroke-width="4" paint-order="stroke">NORTH</text>
-<text x="570" y="282" text-anchor="middle" font-family="'Arial Black','Helvetica Neue',Impact,sans-serif" font-weight="900" font-size="30" letter-spacing="10" fill="url(#lgG)" stroke="#1b1d20" stroke-width="4" paint-order="stroke">MOTORS</text>
+<g transform="translate(232 258)"><circle r="30" fill="url(#lgG)" stroke="#1b1d20" stroke-width="5"/><circle r="13" fill="none" stroke="#1b1d20" stroke-width="3"/>
+<g stroke="#1b1d20" stroke-width="2.6"><path d="M0-13V-26M0 13V26M-13 0H-26M13 0H26M-9-9L-18-18M9 9L18 18M-9 9L-18 18M9-9L18-18"/></g>
+<text y="9" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="28" fill="#1b1d20">&amp;</text></g>
+<text x="290" y="282" text-anchor="start" font-family="'Arial Black','Helvetica Neue',Impact,sans-serif" font-weight="900" font-size="66" letter-spacing="6" fill="url(#lgG)" stroke="#1b1d20" stroke-width="5" paint-order="stroke">MOTORS</text>
 </g></svg>`;
 
   /* ---------- styles and controls ---------- */
