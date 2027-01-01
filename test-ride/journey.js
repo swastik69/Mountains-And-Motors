@@ -9,7 +9,7 @@
   const ZONES = D => {
     const s = D.W.m.sec, L = D.W.roads[0].P.length;
     return D.PLACE.k === "bengal" ? [
-      { id: "b1", s: 0, n: "Teesta jungle", t: "The road leaves the river and starts to climb", h: 6.9, w: "clear" },
+      { id: "b1", s: 0, n: "Teesta jungle", t: "The road leaves the river and starts to climb", h: 7.8, w: "clear" },
       { id: "b2", s: s.tea[0], n: "The tea gardens", t: "Two leaves and a bud, all the way up the hill", h: 9.4, w: "clear" },
       { id: "b3", s: s.tea[0] + 330, n: "The loops", t: "The hill is too steep, so the road ties itself in knots", h: 13.5, w: "rain", dry: 26 },
       { id: "b4", s: s.tea[1] + 30, n: "Beside the toy train", t: "Listen for the whistle. It has the right of way", h: 16.5, w: "clear" },
@@ -67,7 +67,7 @@ body:not(.go) #act{display:none!important}.film #gauge,.film #mini,.film #hornB,
 #title{display:block!important;padding:0!important;background:linear-gradient(90deg,#070a0cb8 0,#070a0c40 46%,transparent 70%),linear-gradient(0deg,#070a0cd9 0,transparent 48%)!important}
 #title>*{position:absolute;margin:0!important}#title h1{display:none}
 #title .logo{left:calc(20px + var(--sl));top:calc(8px + var(--st));width:min(430px,calc(var(--W)*.43),calc(var(--H)*1.1))!important}
-#hello{right:calc(24px + var(--sr));top:calc(18px + var(--st));text-align:right;font-weight:600;font-size:15px!important;text-shadow:0 1px 6px #000c}#soFar{right:calc(24px + var(--sr));top:calc(42px + var(--st));text-align:right;max-width:46%;text-shadow:0 1px 6px #000c}#blurb{display:none}
+#hello{right:calc(24px + var(--sr));top:calc(18px + var(--st));text-align:right;font-weight:600;font-size:15px!important;text-shadow:0 1px 6px #000c}#soFar{right:calc(24px + var(--sr));top:calc(42px + var(--st));text-align:right;max-width:min(46%,360px);text-shadow:0 1px 6px #000c}#blurb{display:none}
 #places{left:calc(24px + var(--sl));bottom:calc(20px + var(--sb));gap:12px!important}
 #places button{position:relative;width:min(190px,calc(var(--W)*.215));height:auto!important;aspect-ratio:16/10;padding:0!important;border-radius:14px!important;border:3px solid #f4f1eacc!important;overflow:hidden;background:#222 center/cover!important;color:#fff!important;text-align:left;transition:transform .2s,border-color .2s;box-shadow:0 8px 20px #0009}
 #places button::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(0deg,#000c,transparent)}#places button>span{position:absolute;left:10px;bottom:6px;z-index:1;font-size:16px;font-weight:700;line-height:1.15}#places small{display:block;font-size:12px;font-weight:500;opacity:.92}#places em{position:absolute;right:6px;top:6px;z-index:1;font-style:normal;font-size:11px;font-weight:700;background:#15181bdd;border-radius:8px;padding:2px 7px}
@@ -75,6 +75,7 @@ body:not(.go) #act{display:none!important}.film #gauge,.film #mini,.film #hornB,
 #light{left:calc(24px + var(--sl));bottom:calc(20px + var(--sb) + min(119px,calc(var(--W)*.135)) + 16px);display:flex;gap:7px}#light button{height:36px;padding:0 14px;border-radius:18px;font-size:13.5px;font-weight:600;background:#15181bb8;border:1.5px solid #f4f1ea44}#light [aria-pressed=true]{background:#f4f1ea;color:#15181b}
 #start{right:calc(24px + var(--sr));bottom:calc(20px + var(--sb));height:64px!important;padding:0 44px!important;border-radius:32px!important;font-size:22px!important;background:linear-gradient(180deg,#ffc568,#e88a22)!important;box-shadow:inset 0 2px 0 #ffe6b8,inset 0 -4px 0 #a9560d,0 10px 26px #000a}
 #roomB,#filmB{right:calc(24px + var(--sr))!important;height:42px!important;padding:0 20px!important;border-radius:21px!important;font-size:15px!important;background:#15181bcc!important;color:#f4f1ea!important;border:1.5px solid #f4f1ea55!important}#roomB{bottom:calc(96px + var(--sb))}#filmB{bottom:calc(146px + var(--sb))}
+@media(max-aspect-ratio:1/1) and (pointer:fine){#hello{top:auto!important;bottom:calc(330px + var(--sb))}#soFar{top:auto!important;bottom:calc(284px + var(--sb));height:40px}#light{bottom:calc(200px + var(--sb))!important}}
 body:not(.ready) #light,body:not(.ready) #roomB,body:not(.ready) #filmB{display:none}#track{left:calc(24px + var(--sl));bottom:calc(150px + var(--sb) + var(--W)*.06)}#msg{left:calc(24px + var(--sl));top:45%}
 #room{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(var(--W)*.9));max-width:none!important;max-height:calc(var(--H) - 24px);overflow:auto;z-index:6;background:#15181bf2!important;backdrop-filter:none!important;box-shadow:0 20px 60px #000c}#room>p:first-of-type{padding-right:84px}#room .x{position:absolute;right:10px;top:8px;padding:4px 12px!important}`;
 
