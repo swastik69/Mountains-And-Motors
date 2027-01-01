@@ -80,7 +80,7 @@
 #film{position:fixed;inset:0;display:none;z-index:15;pointer-events:none}.film #film{display:block}
 .film .hud,.film #title,.film .hud2{opacity:0!important;pointer-events:none!important;visibility:hidden}
 #film .bar{position:absolute;left:0;right:0;height:11%;background:#000;transition:height .8s}#film .t{top:0}#film .b{bottom:0}
-#film .black{position:absolute;inset:0;background:#000;transition:opacity 1.4s}
+#film .black{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.4s}
 #film .line{position:absolute;left:0;right:0;top:44%;text-align:center;font-size:clamp(18px,calc(var(--W)*.028),30px);letter-spacing:.02em;opacity:0;transition:opacity .9s;padding:0 8%}
 #film .line.on{opacity:1}#film .line.urgent{font-weight:800;color:#ff5a46;letter-spacing:.12em}
 #film .cap{position:absolute;left:6%;bottom:14%;font-size:15px;opacity:0;transition:opacity .9s;text-shadow:0 1px 8px #000}#film .cap.on{opacity:.95}
@@ -276,7 +276,7 @@
 
   /* ---------- the high road leads on to a new place ---------- */
   const NEXT = { bengal: ["himachal", "Himachal"], himachal: ["bengal", "North Bengal"] };
-  let jOn = 0, warned = 0;
+  let jOn = 0, warned = 0; const D0 = {};
   function journey() {
     if (jOn || filmOn) return; jOn = 1;
     const [k, name] = NEXT[D.PLACE.k] || NEXT.bengal, F = $("film"), line = F.querySelector(".line"), black = F.querySelector(".black");
@@ -291,7 +291,7 @@
       const cm = D.cam; cm.position.copy(P1); cm.up.set(0, 1, 0); cm.lookAt(P2); cm.fov = 55; cm.updateProjectionMatrix(); cm.updateMatrixWorld();
     };
     setTimeout(() => { black.style.opacity = 1 }, 5200);
-    setTimeout(() => { D.st.set("place", k); D.st.set("arrive", 1); const u = new URL(location.href); u.searchParams.delete("place"); location.replace(u.href) }, 6800);
+    setTimeout(() => { D.st.set("place", k); D.st.set("arrive", 1); const u = new URL(location.href); u.searchParams.delete("place"); try { sessionStorage.setItem("mm.hop", "1") } catch { } location.replace(u.href) }, 6800);
   }
   function watchRoad() {
     const b = D.b; if (!b || !B.classList.contains("go") || filmOn || jOn) return;
@@ -300,6 +300,7 @@
     if (b.r !== 1) warned = 0;
     if (b.r === 1 && b.i > P.length - 70 && b.v > .5) journey();
   }
+  D0.hopTo = () => { const k = (NEXT[D.PLACE.k] || NEXT.bengal)[0]; try { sessionStorage.setItem("mm.hop", "1") } catch { } $("fade").classList.add("on"); setTimeout(() => { D.st.set("place", k); D.st.set("arrive", 1); const u = new URL(location.href); u.searchParams.delete("place"); location.replace(u.href) }, 700) };
   function arrive() {
     if (!D.st.get("arrive", 0)) return; D.st.set("arrive", 0);
     const n = { bengal: "North Bengal", himachal: "Himachal" }[D.PLACE.k];
@@ -334,7 +335,7 @@
   }
   /* ---------- start ---------- */
   wait().then(() => {
-    D.gear = D.st.get("gear", 1); D.gearOn = 1; D.gasA = gasA; D.rpm = rpm; D.say = say;
+    D.gear = D.st.get("gear", 1); D.gearOn = 1; D.gasA = gasA; D.rpm = rpm; D.say = say; D.hopTo = D0.hopTo;
     D.mm = { shots, P1, P2, view(sh, t) { const f = sh.f(t), c = D.cam; c.position.copy(P1); c.up.set(0, 1, 0); c.lookAt(P2); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld() } };
     addUI(); hello(); showGear();
     { let lt = performance.now(); const loop = () => { requestAnimationFrame(loop); const t = performance.now(), dt = Math.min(.1, (t - lt) / 1000); lt = t; waveStep(dt) }; loop() }

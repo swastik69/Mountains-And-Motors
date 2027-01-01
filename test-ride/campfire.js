@@ -88,10 +88,10 @@
 
     /* the arrival: the camera settles by the fire, the sky goes to dusk, a place to rest */
     const css = document.createElement("style");
-    css.textContent = "#camp{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;font-family:inherit}#camp.on{display:block}#camp .t{position:absolute;left:50%;bottom:calc(19% + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88vw,640px);text-align:center;color:#fff6e8;font-size:clamp(17px,2.4vw,24px);line-height:1.4;text-shadow:0 2px 14px rgba(0,0,0,.75);opacity:0;transition:opacity 1.2s}#camp .t.on{opacity:1}#camp .b{position:absolute;left:50%;bottom:calc(7% + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:12px;opacity:0;transition:opacity .8s}#camp .b.on{opacity:1;pointer-events:auto}#camp button{font:inherit;font-size:16px;padding:12px 22px;border-radius:24px;border:1px solid rgba(255,230,190,.5);background:rgba(30,18,10,.55);color:#fff3df;backdrop-filter:blur(6px)}#camp button.main{background:rgba(214,128,52,.88);border-color:transparent}";
+    css.textContent = "#camp{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;font-family:inherit}#camp.on{display:block}#camp .t{position:absolute;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(88vw,640px);text-align:center;color:#fff6e8;font-size:clamp(17px,2.4vw,24px);line-height:1.4;text-shadow:0 2px 14px rgba(0,0,0,.75);opacity:0;transition:opacity 1.2s}#camp .t.on{opacity:1}#camp .b{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;width:max-content;gap:12px;opacity:0;transition:opacity .8s}#camp .b.on{opacity:1;pointer-events:auto}#camp button{white-space:nowrap;font:inherit;font-size:16px;padding:12px 22px;border-radius:24px;border:1px solid rgba(255,230,190,.5);background:rgba(30,18,10,.55);color:#fff3df;backdrop-filter:blur(6px)}#camp button.main{background:rgba(214,128,52,.88);border-color:transparent}";
     document.head.append(css);
     const box = document.createElement("div"); box.id = "camp";
-    box.innerHTML = '<div class="t"></div><div class="b"><button class="stay">Stay by the fire</button><button class="main again">Ride again</button></div>';
+    box.innerHTML = '<div class="t"></div><div class="b"><button class="stay">Stay by the fire</button><button class="again">Ride this road again</button><button class="main onward"></button></div>';
     document.body.append(box);
     const tx = box.querySelector(".t"), bt = box.querySelector(".b");
     let on = 0, ts = 0, h0 = null, run0 = 1, stay = 0, mus = null, tms = [];
@@ -104,7 +104,7 @@
       const n = (D.st.get("camps", 0) || 0) + 1; D.st.set("camps", n);
       const name = D.st.get("name", "");
       tx.textContent = ""; box.classList.add("on");
-      say(name ? `You made it, ${name}. The camp at the end of the forest road.` : "You made it. The camp at the end of the forest road.", 300);
+      say((name ? `You made it, ${name}. ` : "You made it. ") + (D.PLACE.k === "bengal" ? "The camp at the end of the forest road." : "The camp above the snow line."), 300);
       say("Friends, a fire, and the night coming down over the hills.", 5200);
       say(n > 1 ? `Campfire number ${n}. The road is always better the next time.` : "Your first campfire in the hills.", 10200);
       tms.push(setTimeout(() => bt.classList.add("on"), 11500));
@@ -125,6 +125,7 @@
       if (D.again) { D.again(); setTimeout(done, 500) } else done();
     }
     bt.querySelector(".again").addEventListener("click", leave);
+    { const o = bt.querySelector(".onward"); o.textContent = "Ride on to " + (D.PLACE.k === "bengal" ? "Himachal" : "North Bengal"); o.addEventListener("click", () => { if (D.hopTo) D.hopTo() }) }
     bt.querySelector(".stay").addEventListener("click", () => { stay = 1; bt.classList.remove("on"); say("The fire crackles. Somebody starts a song.", 0); tms.push(setTimeout(() => bt.classList.add("on"), 9000)) });
     D.end = arrive;
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Mountains &amp; Motors: real look test</title><meta name="claude:search" content="A realistic 3D motorcycle ride on a Himalayan mountain road, playable in the browser. Drive with accelerate and brake pedals and a steering dial, carry a pillion, change the camera view or let it ride by itself. Photo-real dirt track, snow, fir trees and snow peaks."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<html lang="en"><head><meta charset="utf-8"><title>Mountains &amp; Motors: test ride</title><meta name="claude:search" content="A realistic 3D motorcycle ride game in the browser. Ride winding mountain roads in North Bengal and Himachal with pedals, a steering dial and gears, discover named localities from sunrise to dusk, reach a campfire and travel on to the next place."><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
 :root{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--ink:#f4f1ea;--glass:rgba(18,20,22,.46);--line:rgba(244,241,234,.34);--sun:#f2a33c}
 /* turned a quarter: the notch end of the phone is now the left side */
@@ -39,4 +39,4 @@
 // always landscape: when a phone is upright, the whole game is turned a quarter and fills the screen
 {const a=document.getElementById('app'),r=document.documentElement,fit=()=>{const w=innerWidth,h=innerHeight,t=h>w&&matchMedia('(pointer:coarse)').matches,W=t?h:w,H=t?w:h;window.VIEW=[W,H];a.style.width=W+'px';a.style.height=H+'px';a.style.transform=t?`translateX(${w}px) rotate(90deg)`:'none';r.classList.toggle('turned',t);r.classList.toggle('short',H<=360);r.style.setProperty('--W',W+'px');r.style.setProperty('--H',H+'px')};fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250))}
 </script>
-<script src="game.js?v=nb8"></script><script src="extra.js?v=nb9"></script><script src="fx.js?v=nb6"></script><script src="forest.js?v=nb7"></script><script src="campfire.js?v=nb9"></script><script src="traffic.js?v=nb8"></script><script src="rooms.js?v=nb10"></script></body></html>
+<script src="game.js?v=j1"></script><script src="extra.js?v=j1"></script><script src="fx.js?v=j1"></script><script src="forest.js?v=j1"></script><script src="campfire.js?v=j1"></script><script src="traffic.js?v=j1"></script><script src="rooms.js?v=j1"></script><script src="journey.js?v=j1"></script></body></html>
